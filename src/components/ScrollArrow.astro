@@ -1,0 +1,80 @@
+---
+/*
+An arrow that points at whatever is further down the page.
+
+Spectrum.astro draws over it in the same light as the ribbon, which it finds by `data-ribbon-arrow`. Until then, or without WebGL, it is the same shape in plain colours.
+*/
+const { href } = Astro.props;
+
+const shape = 'M0-44V44M-27 17 0 44 27 17';
+const strands = [
+    ['--red', 82],
+    ['--yellow', 64],
+    ['--peach', 46],
+    ['--blue', 28],
+];
+---
+
+<a class="scroll-arrow" href={href} aria-label="scroll down">
+    <svg viewBox="-72 -88 144 176" aria-hidden="true" data-ribbon-arrow>
+        {
+            strands.map(([colour, width]) => (
+                <>
+                    <path d={shape} stroke-width={+width + 5} />
+                    <path
+                        d={shape}
+                        stroke={`var(${colour})`}
+                        stroke-width={width}
+                    />
+                </>
+            ))
+        }
+        <path d={shape} stroke-width="17"></path>
+        <path class="core" d={shape} stroke-width="13"></path>
+    </svg>
+</a>
+
+<style>
+    a {
+        --peach: #ffa894;
+        display: block;
+    }
+
+    svg {
+        display: block;
+        height: 100%;
+        fill: none;
+        stroke: var(--void);
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        transition: opacity 0.35s;
+        animation: nudge 2.86s ease-in-out infinite;
+    }
+
+    .core {
+        stroke: var(--light);
+        transition: stroke 0.2s;
+    }
+
+    a:hover .core,
+    a:focus-visible .core {
+        stroke: var(--yellow);
+    }
+
+    svg:global(.lit) {
+        opacity: 0;
+        animation: none;
+    }
+
+    @keyframes nudge {
+        50% {
+            translate: 0 0.5rem;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        svg {
+            animation: none;
+        }
+    }
+</style>

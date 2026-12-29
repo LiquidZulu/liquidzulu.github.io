@@ -7,6 +7,7 @@ import Footer from '../components/Footer.astro';
 import SkipToContent from '../components/SkipToContent.astro';
 import MainTestimonials from '../components/MainTestimonials.astro';
 import Spectrum from '../components/Spectrum.astro';
+import ScrollArrow from '../components/ScrollArrow.astro';
 import ArchivoNow from '../components/ArchivoNow.astro';
 import Layout from '../layouts/Layout.astro';
 ---
@@ -25,8 +26,8 @@ import Layout from '../layouts/Layout.astro';
             class="opening"
             data-ribbon="1.22 .05 .22 0 0, .86 .42 .22 0 0, .515 .97 .22 0 0, -.24 1.32 .17 0 0"
             data-ribbon-face=".822 .495 .195 -22"
-            data-ribbon-sm="1.4 .49 .46 0 0, .5 .69 .46 0 0, -.45 .85 .42 0 0, -.45 1 .42 0 .4"
-            data-ribbon-face-sm=".62 .665 .46 -20">
+            data-ribbon-sm="1.4 .5 .46 0 0, .5 .725 .46 0 0, -.45 .885 .42 0 0, -.45 1 .42 0 .4"
+            data-ribbon-face-sm=".62 .7 .46 -20">
             <div class="title">
                 <h1>Philosophy Distilled</h1>
                 <p>
@@ -39,11 +40,7 @@ import Layout from '../layouts/Layout.astro';
             <div class="testimonials">
                 <MainTestimonials />
             </div>
-            <a class="down" href="#1" aria-label="scroll down">
-                <svg viewBox="0 0 20 28" fill="currentColor" aria-hidden="true">
-                    <path d="M7 0h6v17l7-7v8L10 28 0 18v-8l7 7z"></path>
-                </svg>
-            </a>
+            <div class="down"><ScrollArrow href="#1" /></div>
         </header>
         <ArchivoNow />
 
@@ -170,24 +167,12 @@ import Layout from '../layouts/Layout.astro';
     }
 
     .down {
-        --size: clamp(3.25rem, 4.2vw, 6rem);
-        padding: 0.75rem;
-        transition: color 0.2s;
-    }
-
-    .down:hover {
-        color: var(--yellow);
-    }
-
-    .down svg {
+        --size: clamp(8rem, 9.5vw, 13rem);
         height: var(--size);
-        animation: nudge 2.4s ease-in-out infinite;
     }
 
-    @keyframes nudge {
-        50% {
-            translate: 0 0.5rem;
-        }
+    .down :global(a) {
+        height: 100%;
     }
 
     section {
@@ -259,7 +244,7 @@ import Layout from '../layouts/Layout.astro';
         }
 
         .testimonials {
-            width: clamp(30rem, 44vw, 56rem);
+            width: clamp(24rem, 41vw, 56rem);
             margin-top: clamp(1.75rem, 5vh, 4rem);
             /* Room for the ribbon to pass underneath, however long the quote and short the window */
             margin-bottom: 10vw;
@@ -267,7 +252,7 @@ import Layout from '../layouts/Layout.astro';
 
         .down {
             position: absolute;
-            top: calc(94vh - var(--size) - 0.75rem);
+            top: calc(97vh - var(--size));
             left: 50%;
             translate: -50% 0;
         }
@@ -306,14 +291,21 @@ import Layout from '../layouts/Layout.astro';
             margin-top: 2.25rem;
         }
 
+        /* The arrow is at the bottom of the first screen if there is room for it, the rest is for the ribbon */
+        .opening {
+            min-height: calc(97svh + 62vh);
+            padding-bottom: 62vh;
+            grid-template-rows: auto auto 1fr;
+        }
+
         .down {
-            justify-self: center;
-            margin: 62vh 0 6vh;
+            --size: 7rem;
+            place-self: end center;
+            margin-top: 1.5rem;
         }
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .down svg,
         .cool,
         .start span {
             animation: none;
