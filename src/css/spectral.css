@@ -1,7 +1,6 @@
 /* The spectral theme. Everything hangs off `.spectral`, so a page opts in by having it on its outermost element. */
 
-@import '@fontsource-variable/archivo/wdth.css';
-@import '@fontsource-variable/archivo/wdth-italic.css';
+@import './archivo.css';
 
 /* Arial at the proportions of Archivo, so that nothing moves when Archivo arrives */
 @font-face {
@@ -41,8 +40,8 @@
     isolation: isolate;
     background: var(--void);
     color: var(--light);
-    font-family: 'Archivo Variable', 'Archivo Fallback', ui-sans-serif,
-        system-ui, sans-serif;
+    font-family: 'Archivo', 'Archivo Now', 'Archivo Variable',
+        'Archivo Fallback', ui-sans-serif, system-ui, sans-serif;
 }
 
 html:has(.spectral),

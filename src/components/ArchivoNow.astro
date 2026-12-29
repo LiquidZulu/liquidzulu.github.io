@@ -1,0 +1,19 @@
+---
+/*
+Just the letters that are in the header of the landing page, in the page itself. They stand in for Archivo until it has been downloaded.
+
+Preloading the font instead makes the browser hold back the whole page until it is there. Coming right after the header, this never delays the text, and still gets there before any other request could.
+*/
+import { readFileSync } from 'node:fs';
+
+const face = (file: string, descriptors: string) => {
+    const data = readFileSync(`./src/assets/fonts/${file}.woff2`, 'base64');
+    return `@font-face{font-family:'Archivo Now';font-display:swap;${descriptors};src:url(data:font/woff2;base64,${data}) format('woff2')}`;
+};
+---
+
+<style
+    is:inline
+    set:html={face('now', 'font-weight:400 700') +
+        face('now-wide', 'font-weight:900;font-stretch:125%')}
+></style>

@@ -1,25 +1,17 @@
 ---
 import '../css/global.css';
 import '../css/spectral.css';
-import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 // One at a time, because '../components' brings the styles of every component on the site with it.
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import SkipToContent from '../components/SkipToContent.astro';
 import MainTestimonials from '../components/MainTestimonials.astro';
 import Spectrum from '../components/Spectrum.astro';
+import ArchivoNow from '../components/ArchivoNow.astro';
 import Layout from '../layouts/Layout.astro';
 ---
 
 <Layout title="LiquidZulu | Philosophy Distilled" slug="index">
-    <link
-        slot="head"
-        rel="preload"
-        as="font"
-        type="font/woff2"
-        href={archivo}
-        crossorigin
-    />
     <main class="spectral">
         <Spectrum />
         <SkipToContent href="#1" />
@@ -53,6 +45,7 @@ import Layout from '../layouts/Layout.astro';
                 </svg>
             </a>
         </header>
+        <ArchivoNow />
 
         <div id="1">
             <section
