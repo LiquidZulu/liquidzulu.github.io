@@ -32,7 +32,16 @@ const Tag = link ? 'a' : 'div';
     title={'Testimonial from ' + name}
     href={link || undefined}>
     <div class="person">
-        <img src={portrait.src} width="192" height="192" alt="" />
+        {
+            /* The others are fetched once the page is done, see MainTestimonials.astro */
+        }
+        <img
+            src={active ? portrait.src : undefined}
+            data-src={active ? undefined : portrait.src}
+            width="192"
+            height="192"
+            alt=""
+        />
         <div>
             <h2>{parse(name)}</h2>
             <p>{parse(job)}</p>

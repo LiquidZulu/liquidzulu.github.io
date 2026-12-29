@@ -28,6 +28,13 @@ const mainTestimonials = [
     // Each testimonial has a bar that fills up over its duration, when the bar is full the next one takes over. The bar is a CSS animation, so pausing that pauses everything.
     class MainTestimonials extends HTMLElement {
         connectedCallback() {
+            const portraits = () =>
+                this.querySelectorAll<HTMLImageElement>('[data-src]').forEach(
+                    img => (img.src = img.dataset.src!)
+                );
+            if (document.readyState === 'complete') portraits();
+            else addEventListener('load', portraits, { once: true });
+
             this.addEventListener('animationend', e => {
                 if (!(e.target as Element).matches('.testimonial-bar')) return;
                 const all = [...this.children];
