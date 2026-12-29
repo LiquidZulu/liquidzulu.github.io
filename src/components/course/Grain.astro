@@ -1,0 +1,31 @@
+---
+/*
+Film grain for a photo that keeps its own colours, see Photo.astro.
+
+The specks are in how transparent the photo is, from half to not at all. This turns that into lighter and darker, and then stretches what is left of it, so that all of it is solid again except for where it was fading out already. There the specks decide which bits of it are still there.
+*/
+import { readFileSync } from 'node:fs';
+
+const specks = readFileSync('./src/assets/specks.png', 'base64');
+const strength = 0.42;
+const row = (...rgb: number[]) =>
+    [...rgb, strength, -0.75 * strength].join(' ');
+---
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter
+        id="grain"
+        x="0"
+        y="0"
+        width="1"
+        height="1"
+        color-interpolation-filters="sRGB">
+        <feColorMatrix
+            values={`${row(1, 0, 0)} ${row(0, 1, 0)} ${row(0, 0, 1)} 0 0 0 4 -1`}
+        ></feColorMatrix>
+    </filter>
+</svg>
+<style
+    is:inline
+    set:html={`:root{--specks:url(data:image/png;base64,${specks}) 0 0/128px}`}
+></style>

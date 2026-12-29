@@ -1,6 +1,6 @@
 ---
 /*
-The photo that belongs to a course or a lesson, going by `slug`, from public/images/thumb. Whatever is transparent in `--mask` lets what is behind it through.
+The photo that belongs to a course or a lesson, going by `slug`, from public/images/thumb. It falls apart into grain towards whatever is transparent in `--mask`, see Grain.astro.
 
 With `infra` it is in the light of the ribbon: how bright it is decides where on the spectrum it goes, the same as it does for the grain and the edges of the ribbon itself. That is for the courses, the lessons keep their own colours. It fades out into the dark by whatever is black in `--fade`, before it is coloured, so that the edges run through the spectrum as well, and the ribbon shines through wherever it is dark.
 */
@@ -8,6 +8,7 @@ import type { ImageMetadata } from 'astro';
 import { Picture } from 'astro:assets';
 import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
+import Grain from './Grain.astro';
 import InfraLight from './InfraLight.astro';
 
 interface Props {
@@ -31,7 +32,7 @@ const blur = await sharp(readFileSync(`./public/images/thumb/${slug}.webp`))
     .toBuffer();
 ---
 
-{infra && <InfraLight />}
+{infra ? <InfraLight /> : <Grain />}
 <div
     class:list={['photo', { infra }]}
     style={`--blur:url(data:image/webp;base64,${blur.toString('base64')})`}>
@@ -52,10 +53,16 @@ const blur = await sharp(readFileSync(`./public/images/thumb/${slug}.webp`))
     .photo {
         position: relative;
         overflow: hidden;
-        background: var(--blur) center / cover;
-        mask: var(--mask);
-        mask-composite: intersect;
+        filter: url(#grain);
         pointer-events: none;
+    }
+
+    .photo picture {
+        display: block;
+        height: 100%;
+        background: var(--blur) center / cover;
+        mask: var(--specks), var(--mask, linear-gradient(#000, #000));
+        mask-composite: intersect;
     }
 
     .photo img {
@@ -66,10 +73,13 @@ const blur = await sharp(readFileSync(`./public/images/thumb/${slug}.webp`))
     }
 
     .photo.infra {
-        background-color: #000;
+        background: #000;
         filter: url(#infra);
-        mask: none;
         mix-blend-mode: lighten;
+    }
+
+    .photo.infra picture {
+        mask: none;
     }
 
     .photo.infra::after {
