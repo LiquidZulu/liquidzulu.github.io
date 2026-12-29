@@ -38,7 +38,9 @@ import Layout from '../layouts/Layout.astro';
             <div class="title">
                 <h1>Philosophy Distilled</h1>
                 <p>
-                    Your path to <span class="emphasis">expertise</span>
+                    Your path to <span class="emphasis catches-light"
+                        >expertise</span
+                    >
                     starts here.
                 </p>
             </div>
@@ -53,8 +55,8 @@ import Layout from '../layouts/Layout.astro';
                 class="left"
                 data-ribbon=".83 .5 .2 0 1"
                 data-ribbon-sm="1.25 .2 .32 0 1, 1.25 .8 .32 .5 1">
-                <h2>Theres a problem...</h2>
-                <p>
+                <h2 class="reveal">Theres a problem...</h2>
+                <p class="reveal">
                     Philosophy is <span class="emphasis italic">big</span>.
                     Learning even a very small part of one specific philosophy
                     could take years, if you even know where to look in the
@@ -66,8 +68,8 @@ import Layout from '../layouts/Layout.astro';
                 class="right"
                 data-ribbon=".17 .5 .26 1 .3"
                 data-ribbon-sm="-.25 .2 .34 1 0, -.25 .82 .34 1 0">
-                <h2>Theres a solution!</h2>
-                <p>
+                <h2 class="reveal">Theres a solution!</h2>
+                <p class="reveal">
                     I have spent those years <span class="emphasis italic"
                         >autistically</span
                     > studying philosophy, so I can deliver to you <span
@@ -78,7 +80,7 @@ import Layout from '../layouts/Layout.astro';
                         class="italic">a lot</span
                     > of it is jibberish).
                 </p>
-                <p>
+                <p class="reveal">
                     Great care has been taken to craft the courses on this
                     website and I <span class="emphasis">refuse</span> to release
                     a course unless it is better than any alternative that I am aware
@@ -90,8 +92,8 @@ import Layout from '../layouts/Layout.astro';
                 class="left"
                 data-ribbon=".85 .5 .2 1 0"
                 data-ribbon-sm="1.25 .2 .32 1 0, 1.25 .82 .28 1 0">
-                <h2>How much will this cost?</h2>
-                <p>
+                <h2 class="reveal">How much will this cost?</h2>
+                <p class="reveal">
                     <span class="emphasis">Nothing</span>. All of the courses on
                     this website are completely <span class="cool animate-pulse"
                         >FREE</span
@@ -101,7 +103,7 @@ import Layout from '../layouts/Layout.astro';
                         >forever</span
                     >.
                 </p>
-                <p>
+                <p class="reveal">
                     This way you can decide for yourself how much you think the
                     content is worth, and you can verify that I am not swindling
                     in terms of providing shoddy information.
@@ -112,8 +114,8 @@ import Layout from '../layouts/Layout.astro';
                 class="centre"
                 data-ribbon=".08 .33 .09 .4 0"
                 data-ribbon-sm="-.14 .25 .14 .5 0, -.12 .6 .1 .3 0">
-                <h2 class="emphasis">Start now!</h2>
-                <p>
+                <h2 class="emphasis reveal">Start now!</h2>
+                <p class="reveal">
                     What are you waiting for? The courses provided on this
                     website will bring you to expertise in their respective
                     fields faster than anything else available online or for
@@ -122,7 +124,7 @@ import Layout from '../layouts/Layout.astro';
                 </p>
                 <a
                     rel="prefetch"
-                    class="start"
+                    class="start reveal still"
                     href="./courses"
                     data-ribbon=".2 .5 .015 0 0"
                     data-ribbon-sm=".04 .5 .03 0 0">
@@ -136,6 +138,12 @@ import Layout from '../layouts/Layout.astro';
         <Footer noShadow={true} bg />
     </main>
 </Layout>
+
+<script>
+    import { reveal } from '../scripts/reveal';
+
+    reveal(document.querySelectorAll<HTMLElement>('.reveal'));
+</script>
 
 <style>
     .nav-button {
@@ -217,7 +225,6 @@ import Layout from '../layouts/Layout.astro';
         margin-top: 24vh;
         font-size: clamp(2.5rem, 5.5vw, 5.5rem);
         line-height: 1;
-        transition: scale 0.25s;
     }
 
     .start:hover {
