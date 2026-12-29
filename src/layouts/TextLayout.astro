@@ -75,7 +75,9 @@ const {
         href="https://ko-fi.com/liquidzulu/tiers"
         target="_blank">
         <img src="/kofi.png" alt="" loading="lazy" />
-        {support}
+        <span>
+            {support.split(/(?<=\?) /).map(line => <span>{line} </span>)}
+        </span>
     </a>
 </SpectralLayout>
 
@@ -155,6 +157,12 @@ const {
         gap: 0.7rem;
         padding: 0.35rem 1rem 0.35rem 0.6rem;
         font-size: 0.95rem;
+    }
+
+    /* A line for each sentence, or it gets so wide that it covers the text */
+    .video span span {
+        display: block;
+        line-height: 1.25;
     }
 
     .video img {
