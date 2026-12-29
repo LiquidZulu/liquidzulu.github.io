@@ -30,6 +30,7 @@ const face = readFileSync('./src/assets/face.webp', 'base64');
         <canvas class="light"></canvas>
         <img src={`data:image/webp;base64,${face}`} alt="" hidden />
     </spectrum-ribbon>
+    <slot />
 </div>
 
 <script>

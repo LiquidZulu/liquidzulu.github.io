@@ -8,6 +8,7 @@ import SkipToContent from '../components/SkipToContent.astro';
 import MainTestimonials from '../components/MainTestimonials.astro';
 import Spectrum from '../components/Spectrum.astro';
 import ScrollArrow from '../components/ScrollArrow.astro';
+import Ship from '../components/spaceman/Ship.astro';
 import Options from '../components/spaceman/Options.astro';
 import Distilled from '../components/spaceman/Distilled.astro';
 import Free from '../components/spaceman/Free.astro';
@@ -18,7 +19,9 @@ import Layout from '../layouts/Layout.astro';
 
 <Layout title="LiquidZulu | Philosophy Distilled" slug="index">
     <main class="spectral">
-        <Spectrum />
+        <Spectrum>
+            <Ship />
+        </Spectrum>
         <SkipToContent href="#1" />
         <Navbar>
             <a rel="prefetch" href="/courses" class="button nav-button">

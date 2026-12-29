@@ -1,0 +1,92 @@
+---
+/*
+The spaceship. Goes in the slot of Spectrum.astro, and flies through the gap underneath the first bend of the ribbon, see flight.ts.
+*/
+import Helmet from './Helmet.astro';
+---
+
+<div class="spaceman ship">
+    <svg viewBox="-125 -80 250 160">
+        <g data-part="hull">
+            <g transform="translate(84 6)">
+                <g data-part="flame">
+                    <path
+                        fill="var(--red)"
+                        stroke="none"
+                        d="M0-22C34-20 62-8 92 0 62 8 34 20 0 22Z"></path>
+                    <path
+                        fill="var(--orange)"
+                        stroke="none"
+                        d="M0-16C26-14 46-6 68 0 46 6 26 14 0 16Z"></path>
+                    <path
+                        fill="var(--yellow)"
+                        stroke="none"
+                        d="M0-10C16-9 30-4 44 0 30 4 16 9 0 10Z"></path>
+                </g>
+            </g>
+            <rect
+                fill="var(--grey)"
+                x="68"
+                y="-14"
+                width="18"
+                height="40"
+                rx="6"></rect>
+            <path fill="var(--blue)" d="M36-22 74-62Q82-64 82-54V-4L60 4Z"
+            ></path>
+            <path
+                fill="var(--void)"
+                stroke-width="6"
+                d="M-60-16A44 46 0 0 1 28-20Z"></path>
+            <g transform="translate(-16 -8)scale(.62)">
+                <rect
+                    fill="var(--light)"
+                    x="-34"
+                    y="-20"
+                    width="68"
+                    height="60"
+                    rx="26"></rect>
+                <Helmet />
+            </g>
+            <path
+                stroke="var(--light)"
+                stroke-width="4"
+                d="M-60-18A44 46 0 0 1 28-22"></path>
+            <path
+                fill="var(--red)"
+                d="M-116 14C-96-12-62-24-20-24H48C68-24 78-12 78 6S66 38 44 38H-32C-70 38-104 32-116 14Z"
+            ></path>
+            <path
+                fill="var(--yellow)"
+                d="M-116 14C-104-1-90-11-74-17-66 0-66 20-76 33-94 30-109 24-116 14Z"
+            ></path>
+            <path stroke="var(--light)" stroke-width="7" d="M-58 21H66"></path>
+            <circle fill="var(--light)" cx="38" cy="0" r="10"></circle>
+            <circle fill="var(--void)" stroke="none" cx="38" cy="0" r="5"
+            ></circle>
+            <path fill="var(--blue)" d="M4 30H52L70 58Q70 66 60 64L18 48Z"
+            ></path>
+        </g>
+    </svg>
+</div>
+
+<script>
+    import { fly } from '../../scripts/spaceman/flight';
+
+    const ship = document.querySelector<HTMLElement>('.ship')!;
+    fly(ship, ship.closest<HTMLElement>('.spectral')!);
+</script>
+
+<style>
+    .ship {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: clamp(7rem, 9.5vw, 15rem);
+        visibility: hidden;
+        will-change: transform;
+    }
+
+    .flying {
+        visibility: visible;
+    }
+</style>
