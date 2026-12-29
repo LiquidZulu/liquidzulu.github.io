@@ -1,0 +1,25 @@
+---
+import Act from './Act.astro';
+import Helmet from './Helmet.astro';
+import Limb from './Limb.astro';
+import { beckon } from '../../scripts/spaceman/acts';
+
+const pose = beckon.pose(beckon.still, Infinity);
+---
+
+<Act name="beckon" viewBox="-100 -120 200 180">
+    <g data-part="him" transform={pose.him}>
+        <rect fill="var(--grey)" x="-49" y="-36" width="98" height="90" rx="20"
+        ></rect>
+        <rect
+            fill="var(--light)"
+            x="-34"
+            y="-26"
+            width="68"
+            height="130"
+            rx="28"></rect>
+        <Helmet transform={pose.head} />
+        <Limb name="left" pose={pose} />
+        <Limb name="right" pose={pose} />
+    </g>
+</Act>

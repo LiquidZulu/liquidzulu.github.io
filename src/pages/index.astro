@@ -11,6 +11,7 @@ import ScrollArrow from '../components/ScrollArrow.astro';
 import Options from '../components/spaceman/Options.astro';
 import Distilled from '../components/spaceman/Distilled.astro';
 import Free from '../components/spaceman/Free.astro';
+import Beckon from '../components/spaceman/Beckon.astro';
 import ArchivoNow from '../components/ArchivoNow.astro';
 import Layout from '../layouts/Layout.astro';
 ---
@@ -128,9 +129,8 @@ import Layout from '../layouts/Layout.astro';
                     href="./courses"
                     data-ribbon=".2 .5 .015 0 0"
                     data-ribbon-sm=".04 .5 .03 0 0">
-                    <span class="animation-bounce-left">👉</span>
+                    <Beckon />
                     <span class="button" data-ribbon-star>COURSES</span>
-                    <span class="animation-bounce-right">👈</span>
                 </a>
             </section>
         </div>
@@ -242,7 +242,6 @@ import Layout from '../layouts/Layout.astro';
         position: relative;
         display: flex;
         align-items: center;
-        gap: clamp(0.5rem, 2vw, 2rem);
         margin-top: 24vh;
         font-size: clamp(2.5rem, 5.5vw, 5.5rem);
         line-height: 1;
@@ -253,7 +252,17 @@ import Layout from '../layouts/Layout.astro';
     }
 
     .start .button {
+        position: relative;
         padding: 0.28em 0.4em;
+    }
+
+    /* Behind the button, and cut off where that starts */
+    .start :global(.spaceman) {
+        position: absolute;
+        bottom: calc(100% - 2px);
+        left: 58%;
+        width: max(2.3em, 6rem);
+        clip-path: inset(-100% -100% 0);
     }
 
     @media (min-width: 1024px) {
@@ -350,8 +359,7 @@ import Layout from '../layouts/Layout.astro';
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .cool,
-        .start span {
+        .cool {
             animation: none;
         }
     }
