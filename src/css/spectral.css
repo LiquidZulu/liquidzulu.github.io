@@ -91,7 +91,8 @@ html:has(.spectral) body {
     margin-right: -0.1em;
 }
 
-.spectral .button {
+/* Whatever a button is part of has the last word on it, no matter which of the two stylesheets comes first */
+:where(.spectral) .button {
     display: inline-block;
     background: var(--yellow);
     color: var(--void);
