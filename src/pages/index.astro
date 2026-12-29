@@ -25,8 +25,8 @@ import Layout from '../layouts/Layout.astro';
             class="opening"
             data-ribbon="1.15 .0 .25 0 0, .62 .42 .25 0 0, .12 .78 .25 0 0, -.2 1.16 .22 0 0"
             data-ribbon-face=".77 .3 .25 -26"
-            data-ribbon-sm="1.3 .2 .5 0 0, .5 .55 .5 0 0, -.35 .85 .4 0 0"
-            data-ribbon-face-sm=".55 .52 .6 -30">
+            data-ribbon-sm="1.3 .15 .46 0 0, .5 .43 .46 0 0, -.45 .64 .42 0 0, -.45 1 .42 0 .4"
+            data-ribbon-face-sm=".66 .375 .48 -36">
             <div class="title">
                 <h1>Philosophy Distilled</h1>
                 <p>
@@ -44,7 +44,7 @@ import Layout from '../layouts/Layout.astro';
             <section
                 class="left"
                 data-ribbon=".83 .5 .2 0 1"
-                data-ribbon-sm="1.12 .5 .3 0 1">
+                data-ribbon-sm="1.25 .2 .32 0 1, 1.25 .8 .32 .5 1">
                 <h2>Theres a problem...</h2>
                 <p>
                     Philosophy is <span class="emphasis italic">big</span>.
@@ -57,7 +57,7 @@ import Layout from '../layouts/Layout.astro';
             <section
                 class="right"
                 data-ribbon=".17 .5 .26 1 .3"
-                data-ribbon-sm="-.12 .5 .3 1 0">
+                data-ribbon-sm="-.25 .2 .34 1 0, -.25 .82 .34 1 0">
                 <h2>Theres a solution!</h2>
                 <p>
                     I have spent those years <span class="emphasis italic"
@@ -81,7 +81,7 @@ import Layout from '../layouts/Layout.astro';
             <section
                 class="left"
                 data-ribbon=".85 .5 .2 1 0"
-                data-ribbon-sm="1.12 .5 .3 1 0">
+                data-ribbon-sm="1.25 .2 .32 1 0, 1.25 .82 .28 1 0">
                 <h2>How much will this cost?</h2>
                 <p>
                     <span class="emphasis">Nothing</span>. All of the courses on
@@ -103,7 +103,7 @@ import Layout from '../layouts/Layout.astro';
             <section
                 class="centre"
                 data-ribbon=".08 .33 .09 .4 0"
-                data-ribbon-sm="-.08 .35 .12 .4 0">
+                data-ribbon-sm="-.14 .25 .14 .5 0, -.12 .6 .1 .3 0">
                 <h2 class="emphasis">Start now!</h2>
                 <p>
                     What are you waiting for? The courses provided on this
@@ -266,7 +266,15 @@ import Layout from '../layouts/Layout.astro';
 
     @media (max-width: 1023px) {
         .title {
-            min-height: 78vh;
+            min-height: 92vh;
+        }
+
+        section {
+            padding-block: 18vh;
+        }
+
+        .start {
+            font-size: min(8vw, 4.5rem);
         }
 
         .testimonials {
@@ -280,6 +288,7 @@ import Layout from '../layouts/Layout.astro';
 
     @media (prefers-reduced-motion: reduce) {
         .down,
+        .cool,
         .start span {
             animation: none;
         }
