@@ -63,7 +63,13 @@ const {
         </Lead>
     </a>
 
-    <div class="within-reach"><slot name="reach" /></div>
+    {
+        Astro.slots.has('reach') && (
+            <div class="within-reach">
+                <slot name="reach" />
+            </div>
+        )
+    }
     <a
         class="video button"
         href="https://ko-fi.com/liquidzulu/tiers"
@@ -80,8 +86,8 @@ const {
         new IntersectionObserver(
             ([{ isIntersecting }]) =>
                 document
-                    .querySelector(selector)!
-                    .classList.toggle('here', !isIntersecting),
+                    .querySelector(selector)
+                    ?.classList.toggle('here', !isIntersecting),
             { rootMargin: `${after}px 0px 0px` }
         ).observe(opening);
     appear('.within-reach', -250);
@@ -90,8 +96,8 @@ const {
     // At the end there is a bigger way to the next lesson, in the same place
     new IntersectionObserver(([{ isIntersecting }]) =>
         document
-            .querySelector('.within-reach')!
-            .classList.toggle('done', isIntersecting)
+            .querySelector('.within-reach')
+            ?.classList.toggle('done', isIntersecting)
     ).observe(document.querySelector('.next .go')!);
 </script>
 

@@ -1,4 +1,4 @@
-/* The text of a lesson, as it comes out of textMarkdown.ts */
+/* The text of a lesson or a script, as it comes out of textMarkdown.ts */
 .spectral article {
     font-size: clamp(1.15rem, 0.6rem + 0.62vw, 1.9rem);
     line-height: 1.62;
@@ -106,12 +106,37 @@
 }
 
 .spectral article img {
-    width: 100%;
+    display: block;
+    max-width: 100%;
     height: auto;
+    margin-inline: auto;
+}
+
+.spectral article :is(pre, code) {
+    font-family: ui-monospace, 'Cascadia Mono', 'DejaVu Sans Mono', Menlo,
+        monospace;
+    font-size: 0.88em;
+}
+
+.spectral article pre {
+    padding: 1em 1.3em;
+    background: #17141b !important;
+    line-height: 1.45;
+    overflow-x: auto;
+}
+
+.spectral article pre code {
+    font-size: 1em;
+}
+
+.spectral article :not(pre) > code {
+    padding: 0.1em 0.35em;
+    background: #221e26;
 }
 
 /* A diagram, black on white: the other way around it is not as blinding */
 .spectral article img[src*='donut'] {
+    width: 100%;
     filter: invert(1);
     mix-blend-mode: lighten;
 }

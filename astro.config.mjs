@@ -22,16 +22,15 @@ import {
     wikilinksToMdLinks,
 } from './src/util/wikilinks';
 import { getSlug } from './src/util/getSlug';
-import { textMarkdown } from './src/util/textMarkdown';
+import { spacedPictures, textMarkdown } from './src/util/textMarkdown';
 import mdx from '@astrojs/mdx';
 const files = await readdir('./src/content/brain');
 const filesProc = files
     .filter(file => !file.startsWith('.'))
     .map(file => getSlug(file.split('.')[0]));
 const isObsidian = file => file.path.match(/content\/brain/g) !== null; // | check_for_some_other_vault
-// Everything that has its own way of doing things. What is left is courses.
-const isLesson = file =>
-    !/content\/(brain|mcas|scripts|testimonials)\//.test(file.path);
+// The lessons and the scripts. The rest has its own way of doing things.
+const isText = file => !/content\/(brain|mcas|testimonials)\//.test(file.path);
 
 // https://astro.build/config
 export default defineConfig({
@@ -57,6 +56,7 @@ export default defineConfig({
         remarkPlugins: [
             // mmmm, curry
             () => (ast, file) => {
+                if (isText(file)) spacedPictures(ast, file);
                 visit(ast, 'text', unicodeArrows);
                 if (isObsidian(file)) {
                     visit(ast, 'text', fixObsidianDashes);
@@ -77,7 +77,7 @@ export default defineConfig({
         rehypePlugins: [
             () => (ast, file) => {
                 visit(ast, 'element', paragraphLinks);
-                if (isLesson(file)) return textMarkdown()(ast, file);
+                if (isText(file)) return textMarkdown()(ast, file);
             },
         ],
     },

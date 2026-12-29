@@ -1,6 +1,6 @@
 ---
 /*
-Next to a lesson: its sections, and the other lessons. The rocket is as far down as you are in the lesson, going by the `--reading` timeline of the article.
+Next to a text: its sections, and if it is a lesson the other ones as well. The rocket is as far down as you are in the text, going by the `--reading` timeline of the article.
 */
 import Pages from './Pages.astro';
 
@@ -19,8 +19,19 @@ const { course, lessons, n, headings } = Astro.props;
         </svg>
     </div>
     <div class="scroller">
-        <Pages course={course} lessons={lessons} n={n} into="#md-content" />
-        <p class="hint">hint: use your arrow-keys to navigate</p>
+        {
+            lessons && (
+                <>
+                    <Pages
+                        course={course}
+                        lessons={lessons}
+                        n={n}
+                        into="#md-content"
+                    />
+                    <p class="hint">hint: use your arrow-keys to navigate</p>
+                </>
+            )
+        }
 
         <p class="label">Sections</p>
         <ul class="sections">
@@ -33,24 +44,28 @@ const { course, lessons, n, headings } = Astro.props;
             }
         </ul>
 
-        <p class="label">Other Lessons</p>
-        <ul>
-            {
-                lessons.map(({ slug, data }: any, i: number) => (
-                    <li>
-                        {i === n ? (
-                            <span aria-current="page">
-                                {i + 1}. {data.title}
-                            </span>
-                        ) : (
-                            <a href={`/${slug}#md-content`}>
-                                {i + 1}. {data.title}
-                            </a>
-                        )}
-                    </li>
-                ))
-            }
-        </ul>
+        {
+            lessons && (
+                <>
+                    <p class="label">Other Lessons</p>
+                    <ul>
+                        {lessons.map(({ slug, data }: any, i: number) => (
+                            <li>
+                                {i === n ? (
+                                    <span aria-current="page">
+                                        {i + 1}. {data.title}
+                                    </span>
+                                ) : (
+                                    <a href={`/${slug}#md-content`}>
+                                        {i + 1}. {data.title}
+                                    </a>
+                                )}
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            )
+        }
     </div>
 </nav>
 
@@ -117,12 +132,16 @@ const { course, lessons, n, headings } = Astro.props;
     }
 
     .label {
-        margin: 2.5rem 0 0.75rem;
+        margin-bottom: 0.75rem;
         font-size: 0.9em;
         font-weight: 900;
         font-stretch: 125%;
         letter-spacing: -0.01em;
         text-transform: uppercase;
+    }
+
+    .label:not(:first-child) {
+        margin-top: 2.5rem;
     }
 
     li > * {
