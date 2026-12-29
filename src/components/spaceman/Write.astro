@@ -1,0 +1,110 @@
+---
+import Act from './Act.astro';
+import Helmet from './Helmet.astro';
+import Limb from './Limb.astro';
+import { write } from '../../scripts/spaceman/acts';
+
+const pose = write.pose(write.still, Infinity);
+
+// On the page, in the colours of the ribbon
+const lines = [
+    ['--red', 'M-24-32H20'],
+    ['--orange', 'M-24-18H24'],
+    ['--yellow', 'M-24-4H12'],
+    ['--green', 'M-24 10H24'],
+    ['--blue', 'M-24 24H4'],
+];
+const page = 'M-33-42H33V42H-33Z';
+---
+
+<Act name="write" viewBox="-200 -170 400 340">
+    <g data-part="him" transform={pose.him}>
+        <rect fill="var(--grey)" x="-49" y="-36" width="98" height="82" rx="20"
+        ></rect>
+        <rect
+            fill="var(--light)"
+            x="-34"
+            y="-26"
+            width="68"
+            height="126"
+            rx="30"></rect>
+        <Helmet transform={pose.head} />
+        <Limb name="right" pose={pose} />
+        <g data-part="behind-seen" opacity={pose['behind-seen']}>
+            <Limb name="left" pose={pose} />
+        </g>
+    </g>
+    <g data-part="pile" transform={pose.pile}>
+        {
+            [0, 1, 2, 3, 4].map(i => (
+                <path
+                    fill={i % 2 ? 'var(--paper)' : 'var(--light)'}
+                    stroke-width="3.5"
+                    d={`M${-34 + ((i * 7) % 9)} ${8 - i * 5}h66l${i % 2 ? 3 : -2}-5h-66z`}
+                />
+            ))
+        }
+    </g>
+    <g data-part="typewriter" transform={pose.typewriter}>
+        <g data-part="carriage" transform={pose.carriage}>
+            <g data-part="sheet-seen" opacity={pose['sheet-seen']}>
+                <path
+                    data-part="sheet"
+                    transform={pose.sheet}
+                    fill="var(--light)"
+                    d="M-33 0H33V84H-33Z"></path>
+            </g>
+            <path stroke-width="17" d="M-64 40H64"></path>
+            <path stroke="var(--light)" stroke-width="8" d="M-68 40H68"></path>
+            <rect
+                x="-55"
+                y="30"
+                width="110"
+                height="20"
+                rx="8"
+                fill="var(--grey)"></rect>
+        </g>
+        <path
+            fill="var(--red)"
+            d="M-54 46H54Q62 46 64 54L74 92Q75 98 68 98H-68Q-75 98-74 92L-64 54Q-62 46-54 46Z"
+        ></path>
+        <path stroke-width="4" d="M-44 62H44M-48 74H48"></path>
+        <circle cx="-54" cy="86" r="4" fill="var(--yellow)" stroke="none"
+        ></circle>
+        <circle cx="54" cy="86" r="4" fill="var(--yellow)" stroke="none"
+        ></circle>
+    </g>
+    <path
+        fill="var(--grey)"
+        d="M-186 97H186Q192 97 192 104T186 111H-186Q-192 111-192 104T-186 97Z"
+    ></path>
+    <path stroke-width="17" d="M-150 114-158 160M150 114 158 160"></path>
+    <path
+        stroke="var(--grey)"
+        stroke-width="8"
+        d="M-150 114-158 160M150 114 158 160"></path>
+    <g data-part="page-seen" opacity={pose['page-seen']}>
+        <g data-part="page" transform={pose.page}>
+            <path fill="var(--light)" d={page}></path>
+            {
+                lines.map(([colour, d], i) => (
+                    <g
+                        data-part={`line-${i}-seen`}
+                        opacity={pose[`line-${i}-seen`]}>
+                        <path
+                            stroke={`var(${colour})`}
+                            stroke-width="6"
+                            transform="scale(-1 1)"
+                            d={d}
+                        />
+                    </g>
+                ))
+            }
+        </g>
+    </g>
+    <g data-part="him" transform={pose.him}>
+        <g data-part="front-seen" opacity={pose['front-seen']}>
+            <Limb name="left" pose={pose} />
+        </g>
+    </g>
+</Act>
