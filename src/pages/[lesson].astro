@@ -2,11 +2,11 @@
 import '../css/lesson.css';
 import Archivo from '../components/Archivo.astro';
 import ScrollArrow from '../components/ScrollArrow.astro';
-import Spectrum from '../components/Spectrum.astro';
 import Contents from '../components/course/Contents.astro';
 import Go from '../components/course/Go.astro';
 import Lead from '../components/course/Lead.astro';
 import Pages from '../components/course/Pages.astro';
+import Stars from '../components/course/Stars.astro';
 import CourseLayout from '../layouts/CourseLayout.astro';
 import { courses, lessonsOf, type Course } from '../util/courses';
 import { readTimeMins, readTimeReadable } from '../util/readTime';
@@ -58,13 +58,8 @@ const next = upcoming
     path={`courses/${course}/${slug}`}
     skip="#md-content">
     <header>
-        <Spectrum />
-        <Lead
-            slug={slug}
-            title={data.title}
-            time={time(lesson)}
-            ribbon="1.24 .4 .2 0 0, .7 .76 .18 0 0, .25 .87 .13 0 0, -.2 .8 .1 0 .5"
-            ribbonSm="1.5 .5 .4 0 0, .5 .86 .3 0 0, -.4 .84 .24 0 .5">
+        <Stars />
+        <Lead slug={slug} title={data.title} time={time(lesson)}>
             {data.description}
             <ScrollArrow slot="after" href="#md-content" />
         </Lead>
@@ -77,15 +72,14 @@ const next = upcoming
     </main>
 
     <a class="next" href={`/${next.slug}`}>
-        <Spectrum />
+        <Stars />
         <Lead
             heading="h2"
             lazy
+            infra={!upcoming}
             slug={next.slug}
             title={next.title}
-            time={next.time}
-            ribbon="1.2 .5 .2 0 0, .62 .84 .17 0 0, .3 .93 .1 0 0"
-            ribbonSm="1.4 .5 .4 0 0, .6 .88 .3 0 0">
+            time={next.time}>
             {next.about}
             <Go slot="then" />
         </Lead>
@@ -116,6 +110,13 @@ const next = upcoming
         ).observe(opening);
     appear('.within-reach', -250);
     appear('.video', Math.max(4000 - opening.offsetHeight, 0));
+
+    // At the end there is a bigger way to the next lesson, in the same place
+    new IntersectionObserver(([{ isIntersecting }]) =>
+        document
+            .querySelector('.within-reach')!
+            .classList.toggle('done', isIntersecting)
+    ).observe(document.querySelector('.next .go')!);
 </script>
 
 <style>
@@ -152,7 +153,7 @@ const next = upcoming
             visibility 0.25s;
     }
 
-    .here {
+    .here:not(.done) {
         opacity: 1;
         translate: none;
         visibility: visible;

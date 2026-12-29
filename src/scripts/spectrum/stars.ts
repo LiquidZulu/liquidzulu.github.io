@@ -8,6 +8,23 @@ const hash = (x: number, y: number) => {
     return (Math.imul(M, a ^ (b >>> 3)) >>> 0) / 4294967295;
 };
 
+// All of the ones in a number of cells, at rest
+export const starsIn = (cols: number, rows: number) => {
+    const stars = [];
+    for (let row = 0; row < rows; row++)
+        for (let col = 0; col < cols; col++) {
+            const of = (n: number) => hash(col + 512 + n, row + 512 + n);
+            if (of(0) <= 0.5) continue;
+            stars.push({
+                x: (col + 0.15 + 0.7 * of(91)) * CELL,
+                y: (row + 0.15 + 0.7 * of(173)) * CELL,
+                r: 0.7 + 1.1 * of(37) ** 5,
+                light: 0.65 * (0.35 + 0.65 * of(11)),
+            });
+        }
+    return { stars, cell: CELL };
+};
+
 export const stargazer = (canvas: HTMLCanvasElement) => {
     const ctx = canvas.getContext('2d', { alpha: false })!;
 

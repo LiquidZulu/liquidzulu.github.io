@@ -1,0 +1,33 @@
+---
+/*
+The same stars as behind the ribbon, for where there is no ribbon: only a picture of them, so they do not cost anything. Place it in a `position: relative` wrapper.
+*/
+import { starsIn } from '../../scripts/spectrum/stars';
+
+const [cols, rows] = [18, 13];
+const { stars, cell } = starsIn(cols, rows);
+const [width, height] = [cols * cell, rows * cell];
+
+const dots = stars
+    .map(
+        ({ x, y, r, light }) =>
+            `<circle cx='${x.toFixed(0)}' cy='${y.toFixed(0)}' r='${r.toFixed(1)}' opacity='${light.toFixed(1)}'/>`
+    )
+    .join('');
+const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${width}' height='${height}' fill='#e6ebff'>${dots}</svg>`;
+---
+
+<div
+    class="stars"
+    style={`background-image:url("data:image/svg+xml,${svg.replace(/[#<>]/g, encodeURIComponent)}")`}
+    aria-hidden="true">
+</div>
+
+<style>
+    .stars {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+    }
+</style>

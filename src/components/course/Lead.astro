@@ -1,8 +1,8 @@
 ---
 /*
-How a course or a lesson opens: what it is called, what it is about, and its photo. `ribbon` is where the ribbon goes behind it, see Spectrum.astro.
+How a course or a lesson opens: what it is called, what it is about, and its photo. `ribbon` is where the ribbon goes behind it, see Spectrum.astro. Without one the photo gets that room too, and `infra` is for the photo of a course, see Photo.astro.
 */
-import Infra from './Infra.astro';
+import Photo from './Photo.astro';
 
 const {
     title,
@@ -10,6 +10,7 @@ const {
     time,
     ribbon,
     ribbonSm,
+    infra,
     heading: Heading = 'h1',
     lazy,
     class: className,
@@ -21,13 +22,14 @@ const size = title.length > 45 ? 4.7 : title.length > 26 ? 5.3 : 7.4;
 ---
 
 <div
-    class:list={['lead', className]}
+    class:list={['lead', { plain: !ribbon }, className]}
     style={`--fit:${longest * 0.56};--size:${size}`}
     data-ribbon={ribbon}
     data-ribbon-sm={ribbonSm}>
     <slot name="behind" />
-    <Infra
+    <Photo
         slug={slug}
+        infra={infra}
         eager={!lazy}
         sizes="(min-width: 1024px) 60vw, 100vw"
         widths={[640, 960, 1280, 1600]}
@@ -50,9 +52,11 @@ const size = title.length > 45 ? 4.7 : title.length > 26 ? 5.3 : 7.4;
         padding: 36svh var(--gutter) 30svh;
     }
 
-    .lead > :global(.infra) {
+    .lead > :global(.photo) {
         --fade: linear-gradient(0deg, #000 3%, #0000 70%),
             linear-gradient(#000b, #0000 30%);
+        --mask: linear-gradient(0deg, #0000 2%, #000 65%),
+            linear-gradient(#0005, #000 30%);
         position: absolute;
         inset: 0 0 auto;
         z-index: -1;
@@ -103,13 +107,24 @@ const size = title.length > 45 ? 4.7 : title.length > 26 ? 5.3 : 7.4;
             translate: -50% 0;
         }
 
-        .lead > :global(.infra) {
+        .plain {
+            padding-block: 6rem 12svh !important;
+        }
+
+        .lead > :global(.photo) {
             --fade: linear-gradient(90deg, #000 3%, #0000 48%),
                 linear-gradient(0deg, #000 6%, #0000 52%),
                 linear-gradient(#0008, #0000 22%);
+            --mask: linear-gradient(90deg, #0000 3%, #000 55%),
+                linear-gradient(0deg, #0000 2%, #000 38%),
+                linear-gradient(#0007, #000 22%);
             inset: 0 0 auto auto;
             width: 62vw;
             height: 84svh;
+        }
+
+        .plain > :global(.photo) {
+            height: 100%;
         }
 
         .lead :is(h1, h2) {

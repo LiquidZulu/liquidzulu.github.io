@@ -3,8 +3,8 @@ import Archivo from '../components/Archivo.astro';
 import ScrollArrow from '../components/ScrollArrow.astro';
 import Spectrum from '../components/Spectrum.astro';
 import Go from '../components/course/Go.astro';
-import Infra from '../components/course/Infra.astro';
 import Lead from '../components/course/Lead.astro';
+import Photo from '../components/course/Photo.astro';
 import Halt from '../components/spaceman/Halt.astro';
 import CourseLayout from '../layouts/CourseLayout.astro';
 import { courses, lessonsOf, type Course } from '../util/courses';
@@ -23,6 +23,7 @@ const lessons = await lessonsOf(course);
         <Spectrum />
         <header>
             <Lead
+                infra
                 slug={course}
                 title={title}
                 time={readTimeReadable(
@@ -75,8 +76,7 @@ const lessons = await lessonsOf(course);
                                 class="lesson"
                                 rel="prefetch-intent"
                                 href={`/${slug}`}>
-                                <Infra
-                                    class="solid"
+                                <Photo
                                     slug={slug}
                                     sizes="(min-width: 1024px) 56vw, 100vw"
                                 />
@@ -153,9 +153,8 @@ const lessons = await lessonsOf(course);
         padding-bottom: 30vh;
     }
 
-    .lesson :global(.infra) {
-        --fade: linear-gradient(#000, #0000 25% 65%, #000);
-        --mask: linear-gradient(#0000, #000 12%);
+    .lesson :global(.photo) {
+        --mask: linear-gradient(#0000, #000 22% 65%, #0000);
         height: 78vw;
     }
 
@@ -199,11 +198,9 @@ const lessons = await lessonsOf(course);
             padding: 0;
         }
 
-        .lesson :global(.infra) {
-            --edges: linear-gradient(#0000 1%, #000 16% 84%, #0000 99%);
-            --fade: linear-gradient(90deg, #000 2%, #0000 45%),
-                linear-gradient(#000 1%, #0000 26% 74%, #000 99%);
-            --mask: linear-gradient(90deg, #0000 2%, #000 24%), var(--edges);
+        .lesson :global(.photo) {
+            --edges: linear-gradient(#0000 1%, #000 24% 76%, #0000 99%);
+            --mask: linear-gradient(90deg, #0000 2%, #000 38%), var(--edges);
             position: absolute;
             inset: 0 0 0 auto;
             width: 57vw;
@@ -214,10 +211,8 @@ const lessons = await lessonsOf(course);
             width: 47vw;
         }
 
-        li:nth-child(even) .lesson :global(.infra) {
-            --fade: linear-gradient(-90deg, #000 2%, #0000 45%),
-                linear-gradient(#000 1%, #0000 26% 74%, #000 99%);
-            --mask: linear-gradient(-90deg, #0000 2%, #000 24%), var(--edges);
+        li:nth-child(even) .lesson :global(.photo) {
+            --mask: linear-gradient(-90deg, #0000 2%, #000 38%), var(--edges);
             inset: 0 auto 0 0;
         }
 
