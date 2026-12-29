@@ -47,7 +47,11 @@ import Layout from '../layouts/Layout.astro';
             <div class="testimonials">
                 <MainTestimonials />
             </div>
-            <a class="down animate-bounce" href="#1">👇</a>
+            <a class="down" href="#1" aria-label="scroll down">
+                <svg viewBox="0 0 20 28" fill="currentColor" aria-hidden="true">
+                    <path d="M7 0h6v17l7-7v8L10 28 0 18v-8l7 7z"></path>
+                </svg>
+            </a>
         </header>
 
         <div id="1">
@@ -173,8 +177,24 @@ import Layout from '../layouts/Layout.astro';
     }
 
     .down {
-        font-size: clamp(3rem, 5vw, 4.5rem);
-        line-height: 1;
+        --size: clamp(3.25rem, 4.2vw, 6rem);
+        padding: 0.75rem;
+        transition: color 0.2s;
+    }
+
+    .down:hover {
+        color: var(--yellow);
+    }
+
+    .down svg {
+        height: var(--size);
+        animation: nudge 2.4s ease-in-out infinite;
+    }
+
+    @keyframes nudge {
+        50% {
+            translate: 0 0.5rem;
+        }
     }
 
     section {
@@ -254,12 +274,15 @@ import Layout from '../layouts/Layout.astro';
 
         .down {
             position: absolute;
-            top: calc(96vh - 1em);
-            left: 86%;
+            top: calc(94vh - var(--size) - 0.75rem);
+            left: 50%;
+            translate: -50% 0;
         }
 
         #\31 {
-            padding-top: 40vh;
+            padding-top: 42vh;
+            /* Links to here should land on the text, not on the space above it */
+            scroll-margin-top: -34vh;
         }
 
         section h2,
@@ -292,12 +315,12 @@ import Layout from '../layouts/Layout.astro';
 
         .down {
             justify-self: center;
-            margin-top: 68vh;
+            margin: 62vh 0 6vh;
         }
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .down,
+        .down svg,
         .cool,
         .start span {
             animation: none;
