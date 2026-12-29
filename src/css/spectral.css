@@ -40,8 +40,8 @@
     isolation: isolate;
     background: var(--void);
     color: var(--light);
-    font-family: 'Archivo', 'Archivo Now', 'Archivo Variable',
-        'Archivo Fallback', ui-sans-serif, system-ui, sans-serif;
+    font-family: 'Archivo', 'Archivo Variable', 'Archivo Fallback',
+        ui-sans-serif, system-ui, sans-serif;
 }
 
 html:has(.spectral),

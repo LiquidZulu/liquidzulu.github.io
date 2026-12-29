@@ -1,6 +1,6 @@
 #!/usr/bin/env nix-shell
 #!nix-shell -i python3 -p "python3.withPackages (p: [ p.fonttools p.brotli ])"
-# Cuts Archivo down to the characters and weights that src/css/archivo.css declares. Run it from the root of the repo after updating the font, or after changing what is in there.
+# Cuts Archivo down to the characters and weights that src/css/archivo.css and src/components/Archivo.astro declare. Run it from the root of the repo after updating the font. Changing what the site says does not need it: this is everything that can be typed on an English keyboard, and the browser gets anything else from the full font by itself.
 from fontTools import subset
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
@@ -8,27 +8,11 @@ from fontTools.varLib import instancer
 SOURCE = 'node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-{}.woff2'
 CHARACTERS = 'U+0020-007E,U+00A0,U+00A9,U+00B7,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2022,U+2026'
 
-# What the header of the landing page says, see ArchivoNow.astro. If that changes and this does not then the new letters only arrive a little later than the rest.
-HEADER = """
-Philosophy Distilled Your path to starts here.
-Stephan Kinsella Libertarian Scholar
-I have only skimmed through some of the modules so far but from what I can tell it looks like a very good introduction to this topic, well organized, written and researched.
-Reviewing:
-"""
-HEADER_WIDE = 'EXPERTISE COURSES'
-
-
-def codes(text):
-    return ','.join(f'U+{ord(c):04X}' for c in sorted(set(text.replace('\n', ''))))
-
-
-for name, style, weight, width, characters in [
-    ('archivo', 'normal', (400, 700), 100, CHARACTERS),
-    ('archivo-wide', 'normal', 900, 125, CHARACTERS),
-    ('archivo-italic', 'italic', (400, 600), 100, CHARACTERS),
-    ('archivo-wide-italic', 'italic', 900, 125, CHARACTERS),
-    ('now', 'normal', (400, 700), 100, codes(HEADER)),
-    ('now-wide', 'normal', 900, 125, codes(HEADER_WIDE)),
+for name, style, weight, width in [
+    ('archivo', 'normal', (400, 700), 100),
+    ('archivo-wide', 'normal', 900, 125),
+    ('archivo-italic', 'italic', (400, 600), 100),
+    ('archivo-wide-italic', 'italic', 900, 125),
 ]:
     font = TTFont(SOURCE.format(style))
     options = subset.Options()
@@ -37,7 +21,7 @@ for name, style, weight, width, characters in [
     options.name_IDs = [0, 13, 14]
     options.notdef_outline = True
     subsetter = subset.Subsetter(options)
-    subsetter.populate(unicodes=subset.parse_unicodes(characters))
+    subsetter.populate(unicodes=subset.parse_unicodes(CHARACTERS))
     subsetter.subset(font)
     font = instancer.instantiateVariableFont(font, {'wght': weight, 'wdth': width}, optimize=True)
     font.flavor = 'woff2'
