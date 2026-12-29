@@ -5,7 +5,7 @@ const NARROW = 1024;
 // The path is worked out once per layout, on a grid this many px apart, and the shader looks it up from there.
 const CELL = 16;
 const MARGIN = 4;
-const STEPS = 20;
+const STEP = 24; // px between points on the path
 
 // The canvas is taller than the screen by this much on either side, and only moves once you have scrolled through it. In between it scrolls natively with the page, so the ribbon can never lag behind the text.
 const OVERSCAN = 192;
@@ -31,6 +31,7 @@ uniform float uLength;
 uniform vec3 uStar;               // x, y, size
 uniform vec4 uFace;               // x, y, size, rotation
 uniform sampler2D uFaceMap;
+uniform float uUnit;               // what the ribbon's width is measured against
 
 const vec3 VOID = vec3(.0235, .0196, .0392);
 
@@ -88,12 +89,12 @@ const vec3 STRANDS[4] = vec3[4](
     vec3(.13, .66, .90)
 );
 
-vec4 path(vec2 p) {
+vec4 path(vec2 p, float wave) {
     // the slow sway
-    float amp = uSize.x * .013;
-    p += amp * vec2(
-        sin(p.y * .0031 + uTime * .17) + .5 * sin(p.y * .0071 - uTime * .12),
-        sin(p.x * .0035 - uTime * .14) + .5 * sin(p.x * .0083 + uTime * .1)
+    vec2 q = p * wave;
+    p += uUnit * .013 * vec2(
+        sin(q.y * .0031 + uTime * .17) + .5 * sin(q.y * .0071 - uTime * .12),
+        sin(q.x * .0035 - uTime * .14) + .5 * sin(q.x * .0083 + uTime * .1)
     );
     vec2 grid = vec2(textureSize(uPath, 0));
     return texture(uPath, (p / ${CELL}. + ${MARGIN}. + .5) / grid);
@@ -106,11 +107,14 @@ void main() {
     uvec2 cell = uvec2(frag.x, floor(frag.y + uTop * uScale));
     float grain = hash(cell) - .5;
 
-    vec4 at = path(p);
+    // Bigger screens get longer waves rather than more of them.
+    float wave = 1280. / max(uUnit, 1280.);
+    vec4 at = path(p, wave);
     float t = at.x, along = at.y * 1000., split = at.z, dither = at.w;
+    float flow = along * wave;
 
     // Colour drifts along the ribbon, so it is moving even where it is straight.
-    float drift = noise(vec2(along * .0026 - uTime * .09, uTime * .05)) - .5;
+    float drift = noise(vec2(flow * .0026 - uTime * .09, uTime * .05)) - .5;
     t += drift * .16 * smoothstep(1.05, .3, t);
 
     // The face from the logo bends the light as it goes past.
@@ -126,7 +130,7 @@ void main() {
     float scatter = mix(.15, .02, smoothstep(.55, 1., t));
     float tg = t + grain * scatter;
 
-    float rim = .045 + .05 * noise(vec2(along * .006, 7.));
+    float rim = .045 + .05 * noise(vec2(flow * .006, 7.));
     vec3 col = fringe(spectrum(tg), tg, rim);
 
     // Halftone: flat inks, and dots that swell from one into the next.
@@ -149,8 +153,8 @@ void main() {
 
     // Hairline scratches that follow the ribbon.
     float body = smoothstep(.12, .4, t) * smoothstep(1.02, .92, t);
-    float hair = noise(vec2(t * 90., along * .0045));
-    hair *= noise(vec2(t * 23., along * .011));
+    float hair = noise(vec2(t * 90., flow * .0045));
+    hair *= noise(vec2(t * 23., flow * .011));
     col += vec3(1., .93, .8) * smoothstep(.62, .95, hair) * body * .55;
 
     // The path stops at the star.
@@ -205,22 +209,28 @@ interface Point extends Knot {
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
-// A Hermite spline through every knot. It leaves each one heading from the previous knot towards the next, and as fast as the gap is long, which keeps the bends round however unevenly the knots are spaced.
+// A Hermite spline through every knot. It leaves each one heading halfway between the way it came and the way it is going, and as fast as the gap is long, which keeps the bends round however unevenly the knots are spaced.
 const spline = (knots: Knot[]): Point[] => {
     const points: Point[] = [];
-    const heading = knots.map((_, i) => {
-        const a = knots[Math.max(i - 1, 0)];
-        const b = knots[Math.min(i + 1, knots.length - 1)];
+    const towards = (a: Knot, b: Knot) => {
         const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
         return { x: (b.x - a.x) / length, y: (b.y - a.y) / length };
+    };
+    const heading = knots.map((knot, i) => {
+        const next = knots[i + 1] && towards(knot, knots[i + 1]);
+        const came = knots[i - 1] ? towards(knots[i - 1], knot) : next;
+        const { x: bx, y: by } = next ?? came;
+        const length = Math.hypot(came.x + bx, came.y + by) || 1;
+        return { x: (came.x + bx) / length, y: (came.y + by) / length };
     });
     let along = 0;
     for (let i = 0; i < knots.length - 1; i++) {
         const [a, b] = [knots[i], knots[i + 1]];
         const speed = Math.hypot(b.x - a.x, b.y - a.y);
         const last = i === knots.length - 2 ? 1 : 0;
-        for (let step = 0; step < STEPS + last; step++) {
-            const u = step / STEPS;
+        const steps = Math.ceil(speed / STEP) || 1;
+        for (let step = 0; step < steps + last; step++) {
+            const u = step / steps;
             const ease = u * u * (3 - 2 * u);
             const leave = u * (1 - u) * (1 - u) * speed;
             const arrive = u * u * (u - 1) * speed;
@@ -426,6 +436,7 @@ export const startSpectrum = (
                 'uStar',
                 'uFace',
                 'uFaceMap',
+                'uUnit',
             ].map(name => [name, gl.getUniformLocation(program, name)])
         );
         texture(0);
@@ -439,7 +450,7 @@ export const startSpectrum = (
         (width < NARROW && el.getAttribute(`${name}-sm`)) ||
         el.getAttribute(name)!;
 
-    const readKnots = (origin: DOMRect): Knot[] =>
+    const readKnots = (origin: DOMRect, unit: number): Knot[] =>
         [...page.querySelectorAll('[data-ribbon]')].flatMap(el => {
             const box = el.getBoundingClientRect();
             return declared(el, 'data-ribbon')
@@ -452,7 +463,7 @@ export const startSpectrum = (
                     return {
                         x: x * width,
                         y: box.top - origin.top + y * box.height,
-                        width: size * width,
+                        width: size * unit,
                         split,
                         dither,
                     };
@@ -475,7 +486,10 @@ export const startSpectrum = (
         gl.uniform1f(uniforms.uScale, scale);
 
         const origin = page.getBoundingClientRect();
-        const knots = readKnots(origin);
+        // Past 16:9 the page gets wider but there is no more room for the bends.
+        const unit = Math.min(width, innerHeight * 1.8);
+        gl.uniform1f(uniforms.uUnit, unit);
+        const knots = readKnots(origin, unit);
 
         const star = page.querySelector('[data-ribbon-star]');
         if (star) {
