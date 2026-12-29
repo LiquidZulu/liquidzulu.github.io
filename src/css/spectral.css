@@ -1,0 +1,107 @@
+/* The spectral theme. Everything hangs off `.spectral`, so a page opts in by having it on its outermost element. */
+
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/archivo/wdth-italic.css';
+
+.spectral {
+    --void: #06050a;
+    --light: #f7f3ee;
+    --ash: #aaa3a8;
+    --red: #f9323f;
+    --orange: #ff8a1e;
+    --yellow: #f2f23c;
+    --green: #4ae69f;
+    --blue: #19a9e6;
+
+    --gutter: clamp(1.5rem, 4.5vw, 6rem);
+
+    position: relative;
+    isolation: isolate;
+    background: var(--void);
+    color: var(--light);
+    font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+}
+
+html:has(.spectral),
+html:has(.spectral) body {
+    background: #06050a;
+    scrollbar-color: #5b555c #06050a !important;
+}
+
+.spectral ::selection {
+    background: var(--yellow);
+    color: var(--void);
+}
+
+.spectral :focus-visible {
+    outline: 3px solid var(--yellow);
+    outline-offset: 4px;
+}
+
+/* Emphasis is wide and heavy where the body is not, and takes the hot half of the spectrum. `.cool` has the other half. */
+.spectral .emphasis,
+.spectral .cool {
+    font-family: inherit;
+    font-size: 1.12em;
+    font-weight: 900;
+    font-stretch: 125%;
+    letter-spacing: -0.015em;
+    line-height: 1;
+    text-transform: uppercase;
+    color: transparent;
+    background: linear-gradient(
+        95deg,
+        var(--red),
+        var(--orange),
+        var(--yellow)
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+}
+
+.spectral .cool {
+    font-size: 1.5em;
+    background-image: linear-gradient(
+        95deg,
+        var(--yellow),
+        var(--green),
+        var(--blue)
+    );
+}
+
+/* Slanted caps lean out of their box, and the background stops at the box */
+.spectral .emphasis.italic {
+    padding-right: 0.14em;
+    margin-right: -0.1em;
+}
+
+.spectral .button {
+    display: inline-block;
+    background: var(--yellow);
+    color: var(--void);
+    font-weight: 900;
+    font-stretch: 125%;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    text-transform: uppercase;
+    transition: background-color 0.2s;
+}
+
+.spectral a:hover > .button,
+.spectral .button:hover {
+    background: var(--light);
+}
+
+.spectral footer a {
+    color: var(--light);
+    text-decoration: underline;
+    text-decoration-color: var(--red);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+}
+
+.spectral .content-skip {
+    font-family: inherit;
+}
