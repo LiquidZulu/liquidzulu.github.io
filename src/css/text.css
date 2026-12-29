@@ -195,7 +195,8 @@
     line-height: 0;
 }
 
-.spectral article .footnote {
+/* Some go on for a few paragraphs, and there is nothing after the last one */
+.spectral article :is(.footnote, .footnote ~ p, .footnote ~ blockquote) {
     margin-top: 0.9em;
     color: var(--ash);
     font-size: 0.86em;
