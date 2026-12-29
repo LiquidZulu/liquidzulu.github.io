@@ -1,10 +1,220 @@
-<!-- for some reason prettier decided that it would start removing closing <a> tags, so it is being ignored on this page. Of course if you are reading this by inspecting the source of the generated html you will see none of that stuff -->{
-    (() => {
-        // prettier-ignore
-        return (<>
-Oh, hello there! I have decided not to make this page yet
-(I may decide to never do this, idk). But whilst you're here
-    consider checking out the <a class="text-sky-500" href="/">
-    homepage</a>, or maybe the <a class="text-sky-500" href="/courses">courses</a>!</>)
-    })()
+---
+import Archivo from '../components/Archivo.astro';
+import Kindle from '../components/Kindle.astro';
+import Spectrum from '../components/Spectrum.astro';
+import Photo from '../components/course/Photo.astro';
+import Write from '../components/spaceman/Write.astro';
+import SpectralLayout from '../layouts/SpectralLayout.astro';
+import { allScripts } from '../util/scripts';
+import { readTimeMins, readTimeReadable } from '../util/readTime';
+
+const years = new Map<number, Awaited<ReturnType<typeof allScripts>>>();
+for (const script of await allScripts()) {
+    const year = script.data.date.getUTCFullYear();
+    years.set(year, [...(years.get(year) ?? []), script]);
 }
+
+const day = (date: Date) =>
+    date.toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'long',
+        timeZone: 'UTC',
+    });
+---
+
+<SpectralLayout
+    title="Scripts | Philosophy Distilled"
+    slug="index"
+    path="scripts"
+    skip="#scripts">
+    <main>
+        <Spectrum />
+        <header
+            data-ribbon="1.24 .3 .22 0 0, .72 .66 .2 0 0, .25 .8 .14 .3 0"
+            data-ribbon-sm="1.5 .3 .4 0 0, .62 .68 .28 0 0, .16 .84 .13 .6 0">
+            <h1>Scripts</h1>
+        </header>
+        <Kindle />
+        <Archivo />
+
+        <div id="scripts">
+            {
+                [...years].map(([year, scripts]) => (
+                    <section
+                        data-ribbon=".05 .16 .06 1 0, .04 .96 .06 1 0"
+                        data-ribbon-sm="0 .02 .05 1 0, 0 .98 .05 1 0">
+                        <h2>{year}</h2>
+                        <ul>
+                            {scripts.map(({ slug, body, data }) => (
+                                <li>
+                                    <a href={`/${slug}`}>
+                                        <Photo
+                                            slug={slug}
+                                            sizes="(min-width: 1024px) 33vw, 100vw"
+                                        />
+                                        <div class="words">
+                                            <h3>{data.title}</h3>
+                                            <p>{data.description}</p>
+                                            <p class="time">
+                                                <time
+                                                    datetime={data.date
+                                                        .toISOString()
+                                                        .slice(0, 10)}>
+                                                    {day(data.date)}
+                                                </time>
+                                                <span>
+                                                    {readTimeReadable(
+                                                        readTimeMins,
+                                                        body
+                                                    )}
+                                                </span>
+                                            </p>
+                                        </div>
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                ))
+            }
+        </div>
+
+        <div class="end">
+            <div
+                class="desk"
+                data-ribbon=".14 .5 .04 1 0, .5 .6 .014 .7 0"
+                data-ribbon-sm=".08 .3 .05 1 0, .55 .6 .03 .7 0">
+                <Write />
+            </div>
+        </div>
+    </main>
+</SpectralLayout>
+
+<style>
+    main {
+        position: relative;
+        overflow: clip;
+    }
+
+    header {
+        display: grid;
+        align-content: center;
+        min-height: 58svh;
+        padding: 7rem var(--gutter) 14svh;
+    }
+
+    h1 {
+        font-size: clamp(4.2rem, 15vw, 15rem);
+        font-weight: 600;
+        letter-spacing: -0.055em;
+        line-height: 0.88;
+    }
+
+    section h2 {
+        padding: 0 var(--gutter);
+        font-size: clamp(2.2rem, 3.4vw, 5rem);
+        font-weight: 900;
+        font-stretch: 125%;
+        letter-spacing: -0.03em;
+        line-height: 1;
+    }
+
+    section + section {
+        margin-top: 5rem;
+    }
+
+    li a {
+        display: grid;
+        gap: 1.5rem;
+        padding-block: 2.25rem;
+    }
+
+    li :global(.photo) {
+        --mask: linear-gradient(90deg, #0000, #000 5% 95%, #0000),
+            linear-gradient(#0000, #000 7% 93%, #0000);
+        height: 56.25vw;
+        aspect-ratio: var(--ratio);
+        max-width: 100%;
+        margin-inline: auto;
+    }
+
+    .words {
+        padding-inline: var(--gutter);
+    }
+
+    h3 {
+        font-size: clamp(2rem, 2.7vw, 4rem);
+        font-weight: 600;
+        letter-spacing: -0.045em;
+        line-height: 0.98;
+        text-wrap: balance;
+        transition: color 0.2s;
+    }
+
+    h3 + p {
+        max-width: 36em;
+        margin-top: 1.1rem;
+        font-size: clamp(1.1rem, 1.1vw, 1.6rem);
+        line-height: 1.5;
+        text-wrap: pretty;
+    }
+
+    .words .time {
+        display: flex;
+        gap: 1.6em;
+    }
+
+    a:is(:hover, :focus-visible) h3 {
+        color: var(--yellow);
+    }
+
+    .end {
+        padding: 12vh var(--gutter) 8vh;
+    }
+
+    .desk {
+        width: min(82vw, 24rem);
+        margin-inline: auto;
+    }
+
+    @media (min-width: 1024px) {
+        section {
+            display: grid;
+            grid-template-columns: 21vw 1fr;
+            align-items: start;
+        }
+
+        section + section {
+            margin-top: 7rem;
+        }
+
+        /* Stays for as long as there are scripts from that year */
+        section h2 {
+            position: sticky;
+            top: 2.5rem;
+            padding: 2.25rem 0 0 8vw;
+        }
+
+        li a {
+            grid-template-columns: 1fr auto;
+            gap: 4vw;
+            align-items: center;
+            padding: 1.5rem 0;
+        }
+
+        /* All of it, there are words in most of them */
+        li :global(.photo) {
+            order: 1;
+            height: min(18.5vw, 38svh);
+            margin-right: calc(var(--gutter) * 0.6);
+        }
+
+        .words {
+            padding: 0;
+        }
+
+        .desk {
+            width: min(34vw, 62svh);
+        }
+    }
+</style>
