@@ -1,4 +1,4 @@
-// Where the ribbon goes: the curve through the knots, and a grid to look it up from.
+// Where the ribbon goes: the knots that are declared on the page, the curve through them, and a grid to look it up from.
 
 export interface Knot {
     x: number;
@@ -112,4 +112,55 @@ export const plot = (points: Point[], cols: number, rows: number) => {
         }
     }
     return field;
+};
+
+const NARROW = 1024;
+
+// What the page has to say about the ribbon. Everything is in px from the top left of the page.
+export const survey = (page: HTMLElement) => {
+    const width = page.clientWidth;
+    const origin = page.getBoundingClientRect();
+    // Past 16:9 the page gets wider but there is no more room for the bends.
+    const unit = Math.min(width, innerHeight * 1.8);
+
+    const within = (el: Element) => {
+        const box = el.getBoundingClientRect();
+        const [x, y] = [box.left - origin.left, box.top - origin.top];
+        return { x, y, w: box.width, h: box.height };
+    };
+    const declared = (el: Element, name: string) =>
+        (width < NARROW && el.getAttribute(`${name}-sm`)) ||
+        el.getAttribute(name)!;
+
+    const knots: Knot[] = [...page.querySelectorAll('[data-ribbon]')].flatMap(
+        el => {
+            const box = within(el);
+            return declared(el, 'data-ribbon')
+                .split(',')
+                .map(knot => {
+                    const [x, y, size, split, dither] = knot
+                        .trim()
+                        .split(/\s+/)
+                        .map(Number);
+                    return {
+                        x: x * width,
+                        y: box.y + y * box.h,
+                        width: size * unit,
+                        split,
+                        dither,
+                    };
+                });
+        }
+    );
+
+    const button = page.querySelector('[data-ribbon-star]');
+    let star: { x: number; y: number; size: number } | undefined;
+    if (button) {
+        const { x, y, w, h } = within(button);
+        const size = Math.min(w * 0.54, width * 0.3);
+        star = { x: x + w / 2, y: y + h / 2, size };
+        knots.push({ ...star, width: 6, split: 0, dither: 0 });
+    }
+
+    return { width, unit, star, points: spline(knots), within, declared };
 };

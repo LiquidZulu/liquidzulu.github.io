@@ -1,10 +1,23 @@
 // The renderer behind Spectrum.astro, see there for how the path is declared.
-import { CELL, MARGIN, plot, spline, type Knot, type Point } from './path';
+import { CELL, MARGIN, plot, survey } from './path';
 import { FRAGMENT, VERTEX } from './shader';
-import { sketcher, type Scene } from './sketch';
+import { stargazer } from './stars';
 import { palette } from './palette';
 
-const NARROW = 1024;
+interface Scene {
+    width: number;
+    height: number;
+    unit: number;
+    length: number;
+    enters: number; // how far along it is when it comes onto the page
+    firstScreen: number;
+    field: Float32Array;
+    cols: number;
+    rows: number;
+    star?: { x: number; y: number; size: number };
+    face?: { x: number; y: number; size: number; turn: number };
+    arrow?: { x: number; y: number; scale: number };
+}
 
 // The canvas is taller than the screen by this much on either side, and only moves once you have scrolled through it. In between it scrolls natively with the page, so the ribbon can never lag behind the text.
 const OVERSCAN = 192;
@@ -68,7 +81,7 @@ const painted = () =>
 
 export const startSpectrum = (
     canvas: HTMLCanvasElement,
-    rough: HTMLCanvasElement,
+    sky: HTMLCanvasElement,
     frame: HTMLElement,
     face: HTMLImageElement
 ): (() => void) => {
@@ -76,12 +89,11 @@ export const startSpectrum = (
     const arrow = page.querySelector<HTMLElement>('[data-ribbon-arrow]');
     const link = arrow?.closest('a');
     const still = matchMedia('(prefers-reduced-motion: reduce)');
-    const sketch = sketcher(rough, face);
+    const stars = stargazer(sky);
 
     let gl: WebGL2RenderingContext;
     let uniforms: Record<string, WebGLUniformLocation | null> = {};
     let scene: Scene;
-    let points: Point[];
 
     let raf = 0;
     let ready = false;
@@ -94,57 +106,36 @@ export const startSpectrum = (
     // How far into drawing itself in it is, in ms. Nobody wants to wait for a drawing they have already scrolled past.
     let intro = still.matches || scrollY > innerHeight / 2 ? Infinity : 0;
     let previous = NaN;
+    let age = 300; // of the stars, in ms. Some of them are out from the start.
 
     let hovered = false;
     let hover = 0;
     let flow = 0;
 
-    const declared = (el: Element, name: string) =>
-        (page.clientWidth < NARROW && el.getAttribute(`${name}-sm`)) ||
-        el.getAttribute(name)!;
-
     // Everything that depends on where things are on the page
     const measure = () => {
-        const width = page.clientWidth;
-        const origin = page.getBoundingClientRect();
-        // Past 16:9 the page gets wider but there is no more room for the bends.
-        const unit = Math.min(width, innerHeight * 1.8);
-        const within = (el: Element) => {
-            const box = el.getBoundingClientRect();
-            const [x, y] = [box.left - origin.left, box.top - origin.top];
-            return { x, y, w: box.width, h: box.height };
+        const { width, unit, star, points, within, declared } = survey(page);
+        const height = page.scrollHeight;
+        const cols = Math.ceil(width / CELL) + MARGIN * 2 + 1;
+        const rows = Math.ceil(height / CELL) + MARGIN * 2 + 1;
+        const { along: length } = points[points.length - 1];
+        const field = plot(points, cols, rows);
+        const enters =
+            points.find(p => p.x < width + p.width * 0.2)?.along ?? 0;
+        const firstScreen =
+            points.find(p => p.x < 0 || p.y > innerHeight)?.along ?? length;
+        scene = {
+            width,
+            height,
+            unit,
+            length,
+            enters,
+            firstScreen,
+            field,
+            cols,
+            rows,
+            star,
         };
-
-        const knots: Knot[] = [
-            ...page.querySelectorAll('[data-ribbon]'),
-        ].flatMap(el => {
-            const box = within(el);
-            return declared(el, 'data-ribbon')
-                .split(',')
-                .map(knot => {
-                    const [x, y, size, split, dither] = knot
-                        .trim()
-                        .split(/\s+/)
-                        .map(Number);
-                    return {
-                        x: x * width,
-                        y: box.y + y * box.h,
-                        width: size * unit,
-                        split,
-                        dither,
-                    };
-                });
-        });
-
-        scene = { width, height: page.scrollHeight, unit } as Scene;
-
-        const star = page.querySelector('[data-ribbon-star]');
-        if (star) {
-            const { x, y, w, h } = within(star);
-            const size = Math.min(w * 0.54, width * 0.3);
-            scene.star = { x: x + w / 2, y: y + h / 2, size };
-            knots.push({ ...scene.star, width: 6, split: 0, dither: 0 });
-        }
 
         const faced = page.querySelector('[data-ribbon-face]');
         if (faced) {
@@ -164,24 +155,16 @@ export const startSpectrum = (
             const { x, y, w, h } = within(arrow);
             scene.arrow = { x: x + w / 2, y: y + h / 2, scale: h / 176 };
         }
-
-        points = spline(knots);
-        scene.cols = Math.ceil(width / CELL) + MARGIN * 2 + 1;
-        scene.rows = Math.ceil(scene.height / CELL) + MARGIN * 2 + 1;
-        scene.field = plot(points, scene.cols, scene.rows);
-        scene.length = points[points.length - 1].along;
-        scene.firstScreen =
-            points.find(p => p.x < 0 || p.y > innerHeight)?.along ??
-            scene.length;
     };
 
     // How much of the ribbon there is by now. Eases to the edge of the first screen, then finishes the rest out of sight.
     const drawn = () => {
         const done = intro / INTRO;
-        const { firstScreen, length } = scene;
+        const { enters, firstScreen, length } = scene;
+        const seen = firstScreen * 1.35;
         return done < 1
-            ? firstScreen * 1.35 * (1 - (1 - done) ** 2.2)
-            : firstScreen * 1.35 + (done - 1) * length * 1.5;
+            ? enters + (seen - enters) * (1 - (1 - done) ** 2.2)
+            : seen + (done - 1) * length * 1.5;
     };
 
     const texture = (unit: number, wrapped = false) => {
@@ -317,6 +300,8 @@ export const startSpectrum = (
 
     const start = async () => {
         await painted();
+        // No browser shows anything new while it is starting WebGL, so the stars have to be on the screen before that
+        for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
         if (stopped) return;
         const context = canvas.getContext('webgl2', {
             alpha: false,
@@ -327,18 +312,18 @@ export const startSpectrum = (
             gl = context;
             await setup();
         } else {
+            // There is not going to be a ribbon, but the stars can go all the way down
             cancelAnimationFrame(raf);
-            unassisted = true;
-            sketch(scene, 0, scene.height, 4, 0, Infinity);
+            stars(scene.width, 0, innerHeight, 0, Infinity);
+            frame.style.background = `url(${sky.toDataURL()})`;
+            sky.hidden = true;
         }
     };
-    let unassisted = false;
 
-    // Swap the sketch for the real thing. They are in the same place, so it only looks like it is coming into focus.
     const reveal = () => {
         canvas.classList.add('ready');
         arrow?.classList.add('lit');
-        setTimeout(() => (rough.hidden = true), 500);
+        setTimeout(() => (sky.hidden = true), 500);
     };
 
     // Frames that the GPU has not got to yet pile up and take the rest of the page down with them, so there is only ever one on the way. If they keep taking longer than a frame then there is less to draw from then on.
@@ -389,8 +374,7 @@ export const startSpectrum = (
 
     const draw = (now: number) => {
         raf = requestAnimationFrame(draw);
-        // No browser shows anything new while it is starting WebGL. Waiting for it looks better than jumping ahead.
-        intro += Math.min(now - previous, 40) || 0;
+        const passed = Math.min(now - previous, 40) || 0;
         previous = now;
         const seconds = still.matches
             ? 0
@@ -400,11 +384,14 @@ export const startSpectrum = (
             if (still.matches && last > 0) return;
             clock += seconds;
             last = now;
-            const from = Math.max(0, scrollY);
-            sketch(scene, from, innerHeight * 1.15, 3, clock, drawn());
+            age += still.matches ? Infinity : passed;
+            const from = Math.max(0, Math.round(scrollY));
+            stars(scene.width, from, innerHeight, clock, age);
             return;
         }
 
+        // Dropped frames make it take longer, that looks better than jumping ahead
+        intro += passed;
         if (busy(now)) return;
         anchor();
         const drawing = intro < INTRO * 2;
@@ -437,7 +424,6 @@ export const startSpectrum = (
     const layout = () => {
         measure();
         if (ready) upload();
-        if (unassisted) sketch(scene, 0, scene.height, 4, 0, Infinity);
     };
 
     measure();

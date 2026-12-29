@@ -47,7 +47,6 @@ const strands = [
         stroke: var(--void);
         stroke-linecap: round;
         stroke-linejoin: round;
-        transition: opacity 0.35s;
         animation: nudge 2.86s ease-in-out infinite;
     }
 
@@ -61,8 +60,10 @@ const strands = [
         stroke: var(--yellow);
     }
 
+    /* Not before the light that takes over from it is all there */
     svg:global(.lit) {
         opacity: 0;
+        transition: opacity 0.3s 0.4s;
         animation: none;
     }
 

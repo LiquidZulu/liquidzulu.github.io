@@ -26,7 +26,7 @@ const face = readFileSync('./src/assets/face.webp', 'base64');
 
 <div class="spectrum" aria-hidden="true">
     <spectrum-ribbon>
-        <canvas class="sketch"></canvas>
+        <canvas class="stars"></canvas>
         <canvas class="light"></canvas>
         <img src={`data:image/webp;base64,${face}`} alt="" hidden />
     </spectrum-ribbon>
@@ -41,7 +41,7 @@ const face = readFileSync('./src/assets/face.webp', 'base64');
         connectedCallback() {
             this.stop = startSpectrum(
                 this.querySelector('.light')!,
-                this.querySelector('.sketch')!,
+                this.querySelector('.stars')!,
                 this.closest<HTMLElement>('.spectrum')!,
                 this.querySelector('img')!
             );

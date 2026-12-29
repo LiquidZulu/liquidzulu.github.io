@@ -172,15 +172,15 @@ void main() {
     vec2 sky = p / 74.;
     uvec2 sc = uvec2(ivec2(floor(sky)) + 512);
     float seed = hash(sc);
-    if (seed > .62) {
+    if (seed > .5) {
         vec2 spot = .15 + .7 * vec2(hash(sc + 91u), hash(sc + 173u));
         float d = length((fract(sky) - spot) * 74.);
-        if (d < 2.) {
+        if (d < 2.6) {
             float twinkle = .65 + .35 * sin(uTime * (.3 + seed) + seed * 40.);
             float lum = dot(col, vec3(.3, .6, .1));
-            float size = mix(.55, 1.25, pow(hash(sc + 37u), 4.));
+            float size = mix(.6, 1.7, pow(hash(sc + 37u), 5.));
             col += vec3(.9, .92, 1.) * smoothstep(size + .6, size - .4, d)
-                * twinkle * mix(.25, .85, hash(sc + 11u)) * smoothstep(.2, .04, lum);
+                * twinkle * mix(.35, 1., hash(sc + 11u)) * smoothstep(.2, .04, lum);
         }
     }
 
