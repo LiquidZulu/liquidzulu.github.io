@@ -66,20 +66,6 @@ const prune = (css, names) => {
     return root.toString();
 };
 
-// To the minifier these are only text
-const minifyShaders = code =>
-    code.replace(/`#version 300 es\n[^`]*`/g, shader => {
-        const [version, ...lines] = shader.split('\n');
-        return [
-            version,
-            lines
-                .map(line => line.replace(/\/\/.*/, '').trim())
-                .join(' ')
-                .replace(/\s+/g, ' ')
-                .replace(/ ?([=+*/<>,;:?(){}&|^-]) ?/g, '$1'),
-        ].join('\n');
-    });
-
 // Puts everything that the pages in the spectral theme need in order to be seen in the page itself, so that somebody arriving for the first time does not have to wait for another round trip. Styles that are for other pages are left out.
 export const selfContained = () => ({
     name: 'self-contained',
@@ -109,7 +95,7 @@ export const selfContained = () => ({
                     format: 'iife',
                     target: 'es2020',
                 });
-                return minifyShaders(outputFiles[0].text.trim());
+                return outputFiles[0].text.trim();
             };
 
             for (const page of pages) {

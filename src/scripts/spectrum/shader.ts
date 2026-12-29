@@ -208,3 +208,14 @@ void main() {
     col += grain * .016;
     colour = vec4(col, 1.);
 }`;
+
+// Without the comments and the spaces
+export const compact = (shader: string) => {
+    const [version, ...lines] = shader.split('\n');
+    const code = lines
+        .map(line => line.replace(/\/\/.*/, '').trim())
+        .join(' ')
+        .replace(/\s+/g, ' ')
+        .replace(/ ?([=+*/<>,;:?(){}&|^-]) ?/g, '$1');
+    return `${version}\n${code}`;
+};

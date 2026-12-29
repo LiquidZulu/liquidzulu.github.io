@@ -1,5 +1,6 @@
 ---
 import Archivo from '../components/Archivo.astro';
+import Kindle from '../components/Kindle.astro';
 import Spectrum from '../components/Spectrum.astro';
 import Go from '../components/course/Go.astro';
 import Dig from '../components/spaceman/Dig.astro';
@@ -42,6 +43,7 @@ const lessons = await lessonsOf('libertarian-ethics');
                         <Go slot="then" />
                     </Lead>
                 </a>
+                <Kindle />
                 <Archivo />
             </li>
             <li>

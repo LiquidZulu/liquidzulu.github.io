@@ -1,5 +1,6 @@
 ---
 import Archivo from '../components/Archivo.astro';
+import Kindle from '../components/Kindle.astro';
 import ScrollArrow from '../components/ScrollArrow.astro';
 import Spectrum from '../components/Spectrum.astro';
 import Go from '../components/course/Go.astro';
@@ -37,6 +38,7 @@ const lessons = await lessonsOf(course);
                 <ScrollArrow slot="after" href="#1" />
             </Lead>
         </header>
+        <Kindle />
         <Archivo />
 
         <div id="1">

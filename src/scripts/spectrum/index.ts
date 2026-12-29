@@ -1,6 +1,6 @@
 // The renderer behind Spectrum.astro, see there for how the path is declared.
 import { CELL, covers, MARGIN, plot, survey } from './path';
-import { FRAGMENT, VERTEX } from './shader';
+import type { Hearth } from './kindle';
 import { stargazer } from './stars';
 import { palette } from './palette';
 
@@ -31,21 +31,6 @@ const REST = 1000;
 // Buffer px per css px. It starts at the first that the screen can show, and moves down if the GPU cannot keep up.
 const SCALES = [1.5, 1, 0.75, 0.5];
 
-const compile = (gl: WebGL2RenderingContext) => {
-    const program = gl.createProgram()!;
-    for (const [type, source] of [
-        [gl.VERTEX_SHADER, VERTEX],
-        [gl.FRAGMENT_SHADER, FRAGMENT],
-    ] as const) {
-        const shader = gl.createShader(type)!;
-        gl.shaderSource(shader, source);
-        gl.compileShader(shader);
-        gl.attachShader(program, shader);
-    }
-    gl.linkProgram(program);
-    return program;
-};
-
 // Asking the GPU anything while it is still busy freezes the page until it answers. A fence can be checked without asking, so wait for that first.
 const compiled = async (gl: WebGL2RenderingContext, program: WebGLProgram) => {
     const frame = () => new Promise(requestAnimationFrame);
@@ -69,19 +54,8 @@ const compiled = async (gl: WebGL2RenderingContext, program: WebGLProgram) => {
     return false;
 };
 
-// Starting WebGL can hold up the browser, and what somebody came here for is the text, so that goes first.
-const painted = () =>
-    new Promise<void>(resolve => {
-        const observer = new PerformanceObserver(() => {
-            observer.disconnect();
-            resolve();
-        });
-        observer.observe({ type: 'paint', buffered: true });
-        setTimeout(resolve, 1500);
-    });
-
 export const startSpectrum = (
-    canvas: HTMLCanvasElement,
+    canvas: Hearth,
     sky: HTMLCanvasElement,
     frame: HTMLElement,
     face: HTMLImageElement
@@ -246,9 +220,8 @@ export const startSpectrum = (
         resize();
     };
 
-    const setup = async () => {
+    const setup = async (program: WebGLProgram) => {
         ready = false;
-        const program = compile(gl);
         if (!(await compiled(gl, program)) || stopped) return;
         gl.useProgram(program);
         gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -305,29 +278,12 @@ export const startSpectrum = (
         ready = true;
     };
 
-    let scrolled = -Infinity; // when that last happened
-    const scrolling = () => (scrolled = performance.now());
-    addEventListener('scroll', scrolling, { passive: true });
-
-    let started = false;
     const start = async () => {
-        started = true;
-        await painted();
-        // Same for anybody who is on their way down to it, that waits until they stop to read
-        while (performance.now() - scrolled < 200)
-            await new Promise(requestAnimationFrame);
-        removeEventListener('scroll', scrolling);
-        // No browser shows anything new while it is starting WebGL, so the stars have to be on the screen before that
-        for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+        const fire = await canvas.fire;
         if (stopped) return;
-        const context = canvas.getContext('webgl2', {
-            alpha: false,
-            antialias: false,
-            powerPreference: 'low-power',
-        });
-        if (context) {
-            gl = context;
-            await setup();
+        if (fire) {
+            gl = fire.gl;
+            await setup(fire.program);
         } else {
             // There is not going to be a ribbon, but the stars can go all the way down
             lost = true;
@@ -446,20 +402,14 @@ export const startSpectrum = (
 
     measure();
 
-    // Costs nothing while everything it is on has been scrolled past, and is not even started if it never comes close to the screen
+    start();
+
+    // Costs nothing while everything it is on has been scrolled past
     const watcher = new IntersectionObserver(entries => {
         seen = entries[entries.length - 1].isIntersecting;
         if (seen && !raf && !lost) raf = requestAnimationFrame(draw);
     });
     watcher.observe(frame);
-    const ahead = new IntersectionObserver(
-        entries => {
-            if (entries.some(e => e.isIntersecting) && !started) start();
-        },
-        { rootMargin: '-1px 0px 200%' }
-    );
-    ahead.observe(frame);
-
     let measured = page.clientWidth + page.scrollHeight;
     const observer = new ResizeObserver(() => {
         const now = page.clientWidth + page.scrollHeight;
@@ -477,7 +427,7 @@ export const startSpectrum = (
         arrow?.classList.remove('lit');
     };
     const restore = async () => {
-        await setup();
+        await setup(canvas.kindle()!.program);
         lost = false;
         cancelAnimationFrame(raf);
         raf = requestAnimationFrame(draw);
@@ -497,8 +447,6 @@ export const startSpectrum = (
         cancelAnimationFrame(raf);
         observer.disconnect();
         watcher.disconnect();
-        ahead.disconnect();
-        removeEventListener('scroll', scrolling);
         removeEventListener('resize', layout);
         canvas.removeEventListener('webglcontextlost', lose);
         canvas.removeEventListener('webglcontextrestored', restore);

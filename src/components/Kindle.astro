@@ -1,0 +1,14 @@
+---
+// Gets the ribbon from Spectrum.astro going before the rest of the page is there, which has to go behind the text on the first screen so as not to hold that up. There is no ribbon without it.
+import { transform } from 'esbuild';
+import { kindle } from '../scripts/spectrum/kindle';
+import { compact, FRAGMENT, VERTEX } from '../scripts/spectrum/shader';
+
+const sources = JSON.stringify([VERTEX, FRAGMENT].map(compact));
+const { code } = await transform(
+    `(${kindle})(document.querySelector('spectrum-ribbon .light'),${sources})`,
+    { minify: true, target: 'es2020' }
+);
+---
+
+<script is:inline set:html={code} />
