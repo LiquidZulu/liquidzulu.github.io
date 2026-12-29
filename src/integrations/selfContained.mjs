@@ -80,15 +80,24 @@ const minifyShaders = code =>
         ].join('\n');
     });
 
-// Puts everything that the given pages need in order to be seen in the page itself, so that somebody arriving for the first time does not have to wait for another round trip. Styles that are for other pages are left out. The other pages keep linking to theirs, because those are likely to be cached by then.
-export const selfContained = pages => ({
+// Puts everything that the pages in the spectral theme need in order to be seen in the page itself, so that somebody arriving for the first time does not have to wait for another round trip. Styles that are for other pages are left out.
+export const selfContained = () => ({
     name: 'self-contained',
     hooks: {
-        'astro:build:done': async ({ dir, logger }) => {
+        'astro:build:done': async ({ dir, pages: all, logger }) => {
             const read = href => readFileSync(join(dir.pathname, href), 'utf8');
+            const pages = all
+                .map(({ pathname }) => join(pathname, 'index.html'))
+                .filter(page => /class="spectral[" ]/.test(read(page)));
 
-            // All of them in one, along with whatever they import
-            const bundle = async hrefs => {
+            // All of them in one, along with whatever they import. Most pages have the same ones.
+            const bundles = new Map();
+            const bundle = hrefs => {
+                const key = hrefs.join();
+                if (!bundles.has(key)) bundles.set(key, bundling(hrefs));
+                return bundles.get(key);
+            };
+            const bundling = async hrefs => {
                 const { outputFiles } = await build({
                     stdin: {
                         contents: hrefs.map(h => `import ".${h}";`).join(''),

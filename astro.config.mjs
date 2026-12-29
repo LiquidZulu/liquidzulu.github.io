@@ -42,7 +42,7 @@ export default defineConfig({
             ['png']
         ),
         mdx(),
-        selfContained(['index.html']),
+        selfContained(),
     ],
     vite: {
         build: {
