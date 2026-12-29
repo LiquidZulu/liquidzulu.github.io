@@ -14,10 +14,8 @@ const { path, skip, ...rest } = Astro.props;
 <Layout {...rest}>
     <div class="spectral">
         <SkipToContent href={skip} />
-        <Navbar path={path} prefetch="prefetch-intent">
-            <a rel="prefetch-intent" href="/courses" class="button nav-button">
-                courses
-            </a>
+        <Navbar path={path} prefetch={false}>
+            <a href="/courses" class="button nav-button">courses</a>
         </Navbar>
         <slot />
         <Footer noShadow={true} bg />
@@ -45,6 +43,8 @@ const { path, skip, ...rest } = Astro.props;
 
 <script>
     import { reveal } from '../scripts/reveal';
+    import { upcoming } from '../scripts/upcoming';
 
     reveal(document.querySelectorAll<HTMLElement>('.reveal'));
+    upcoming();
 </script>

@@ -109,7 +109,7 @@ export const selfContained = () => ({
                         return '';
                     }
                 );
-                // The page can be read without any of them, so they wait until it is on the screen. What Astro adds is for fetching the pages after this one, that can wait until everything here has loaded.
+                // The page can be read without any of them, so they wait until it is on the screen, unless it is only being opened in the background. What Astro adds is for fetching the pages after this one, that can wait until everything here has loaded.
                 const [ours, astros] = await Promise.all(
                     [false, true].map(later =>
                         bundle(
@@ -135,8 +135,8 @@ export const selfContained = () => ({
                     () => `<style>${pruned}</style>`
                 );
 
-                const code = `requestAnimationFrame(()=>setTimeout(()=>{${ours}
-const later=()=>{${astros}};document.readyState==="complete"?later():addEventListener("load",later)}))`;
+                const code = `const run=()=>{${ours}
+const later=()=>{${astros}};document.readyState==="complete"?later():addEventListener("load",later)};document.prerendering?run():requestAnimationFrame(()=>setTimeout(run))`;
                 html = html.replace(
                     '</body>',
                     () =>

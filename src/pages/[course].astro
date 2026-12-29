@@ -76,7 +76,7 @@ const lessons = await lessonsOf(course);
                             }>
                             <a
                                 class="lesson"
-                                rel="prefetch-intent"
+                                rel={i ? undefined : 'next'}
                                 href={`/${slug}`}>
                                 <Photo
                                     slug={slug}

@@ -25,7 +25,7 @@ import Layout from '../layouts/Layout.astro';
         </Spectrum>
         <SkipToContent href="#1" />
         <Navbar>
-            <a rel="prefetch" href="/courses" class="button nav-button">
+            <a rel="prefetch next" href="/courses" class="button nav-button">
                 courses
             </a>
         </Navbar>
@@ -157,8 +157,10 @@ import Layout from '../layouts/Layout.astro';
 
 <script>
     import { reveal } from '../scripts/reveal';
+    import { upcoming } from '../scripts/upcoming';
 
     reveal(document.querySelectorAll<HTMLElement>('.reveal'));
+    upcoming();
 </script>
 
 <style>
