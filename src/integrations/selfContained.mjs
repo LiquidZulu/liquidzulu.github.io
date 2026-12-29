@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
+import { build } from 'esbuild';
 import postcss from 'postcss';
 
 const all = (text, pattern) =>
@@ -83,40 +84,45 @@ const minifyShaders = code =>
 export const selfContained = pages => ({
     name: 'self-contained',
     hooks: {
-        'astro:build:done': ({ dir, logger }) => {
+        'astro:build:done': async ({ dir, logger }) => {
             const read = href => readFileSync(join(dir.pathname, href), 'utf8');
 
-            // Scripts that are nothing but other scripts are swapped for those
-            const unbundle = href => {
-                let code = read(href);
-                const imported = [];
-                code = code.replace(/^(?:import"(\.[^"]+)";)+/, all => {
-                    for (const [, path] of all.matchAll(/import"([^"]+)"/g))
-                        imported.push(...unbundle(join(dirname(href), path)));
-                    return '';
+            // All of them in one, along with whatever they import
+            const bundle = async hrefs => {
+                const { outputFiles } = await build({
+                    stdin: {
+                        contents: hrefs.map(h => `import ".${h}";`).join(''),
+                        resolveDir: dir.pathname,
+                    },
+                    bundle: true,
+                    minify: true,
+                    write: false,
+                    format: 'iife',
+                    target: 'es2020',
                 });
-                // Leave anything more complicated than that alone
-                if (/(^|[;}\n])(import|export)\b/.test(code)) throw href;
-                return [...imported, minifyShaders(code.trim())].filter(
-                    Boolean
-                );
+                return minifyShaders(outputFiles[0].text.trim());
             };
 
             for (const page of pages) {
                 const path = join(dir.pathname, page);
                 const before = readFileSync(path, 'utf8');
-                const scripts = [];
+                const hrefs = [];
                 let html = before.replace(
                     /<script type="module" src="(\/_astro\/[^"]+)"><\/script>/g,
-                    (tag, href) => {
-                        try {
-                            scripts.push(...unbundle(href));
-                            return '';
-                        } catch (reason) {
-                            logger.warn(`${page} keeps ${href}, see ${reason}`);
-                            return tag;
-                        }
+                    (_, href) => {
+                        hrefs.push(href);
+                        return '';
                     }
+                );
+                // The page can be read without any of them, so they wait until it is on the screen. What Astro adds is for fetching the pages after this one, that can wait until everything here has loaded.
+                const [ours, astros] = await Promise.all(
+                    [false, true].map(later =>
+                        bundle(
+                            hrefs.filter(
+                                h => read(h).includes('prefetch') === later
+                            )
+                        )
+                    )
                 );
 
                 let css = '';
@@ -127,20 +133,13 @@ export const selfContained = pages => ({
                         return css === read(href) ? '<!--styles-->' : '';
                     }
                 );
-                const names = namesIn(html, scripts.join(' '));
+                const names = namesIn(html, ours + astros);
                 const pruned = prune(css, names);
                 html = html.replace(
                     '<!--styles-->',
                     () => `<style>${pruned}</style>`
                 );
 
-                // The page can be read without any of them, so they wait until it is on the screen. What Astro adds is for fetching the pages after this one, that can wait until everything here has loaded.
-                const [ours, astros] = [false, true].map(later =>
-                    scripts
-                        .filter(code => code.includes('prefetch') === later)
-                        .map(code => `{${code}}`)
-                        .join('')
-                );
                 const code = `requestAnimationFrame(()=>setTimeout(()=>{${ours}
 const later=()=>{${astros}};document.readyState==="complete"?later():addEventListener("load",later)}))`;
                 html = html.replace(
@@ -150,7 +149,7 @@ const later=()=>{${astros}};document.readyState==="complete"?later():addEventLis
                 );
                 writeFileSync(path, html);
                 logger.info(
-                    `${page} has ${(pruned.length / 1024).toFixed(1)} of ${(css.length / 1024).toFixed(1)}KB of styles and ${scripts.length} scripts in it`
+                    `${page} has ${(pruned.length / 1024).toFixed(1)} of ${(css.length / 1024).toFixed(1)}KB of styles and ${((ours.length + astros.length) / 1024).toFixed(1)}KB of scripts in it`
                 );
             }
         },
