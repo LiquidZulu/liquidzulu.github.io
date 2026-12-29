@@ -15,6 +15,15 @@
 @font-face {
     font-family: 'Archivo';
     font-style: italic;
+    font-weight: 400 600;
+    font-display: swap;
+    src: url('../assets/fonts/archivo-italic-accents.woff2') format('woff2');
+    unicode-range: U+00C0-00D6, U+00D8-00F6, U+00F8-00FF;
+}
+
+@font-face {
+    font-family: 'Archivo';
+    font-style: italic;
     font-weight: 900;
     font-stretch: 125%;
     font-display: swap;
