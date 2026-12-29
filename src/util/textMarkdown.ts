@@ -120,8 +120,15 @@ export const textMarkdown = () => async (ast: any, file: any) => {
     });
 
     const images: any[] = [];
+    const ids = new Map<string, number>();
     visit(tree, 'element', (node: any, _: any, parent: any) => {
         const { tagName, properties } = node;
+        // Paragraphs can come out with the same id. The first keeps it, so links from elsewhere still work.
+        if (tagName === 'p' && properties.id) {
+            const n = (ids.get(properties.id) ?? 0) + 1;
+            ids.set(properties.id, n);
+            if (n > 1) properties.id += `-${n}`;
+        }
         // Hovering over the number of a footnote shows what it says
         if (tagName === 'a' && /^fnr\.\d+$/.test(properties.id))
             properties.title = footnotes.get(
