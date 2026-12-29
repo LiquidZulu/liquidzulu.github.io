@@ -14,7 +14,7 @@ Each knot is `x y width split dither`, separate them with commas if you need mor
 + split   0 is one continuous spectrum, 1 is four separate strands
 + dither  0 is film grain, 1 is halftone dots
 
-An element with `data-ribbon-star` is where the ribbon ends, a star is drawn behind it. `data-ribbon-face="x y size degrees"` puts the face from the logo in the ribbon.
+An element with `data-ribbon-star` is where the ribbon ends, a star is drawn behind it. `data-ribbon-face="x y size degrees"` puts the face from the logo in the ribbon. `data-ribbon-arrow` marks the arrow that it draws over, see ScrollArrow.astro.
 
 `data-ribbon-sm` and `data-ribbon-face-sm` take over on narrow screens.
 */
@@ -26,7 +26,8 @@ const face = readFileSync('./src/assets/face.webp', 'base64');
 
 <div class="spectrum" aria-hidden="true">
     <spectrum-ribbon>
-        <canvas></canvas>
+        <canvas class="sketch"></canvas>
+        <canvas class="light"></canvas>
         <img src={`data:image/webp;base64,${face}`} alt="" hidden />
     </spectrum-ribbon>
 </div>
@@ -39,7 +40,8 @@ const face = readFileSync('./src/assets/face.webp', 'base64');
 
         connectedCallback() {
             this.stop = startSpectrum(
-                this.querySelector('canvas')!,
+                this.querySelector('.light')!,
+                this.querySelector('.sketch')!,
                 this.closest<HTMLElement>('.spectrum')!,
                 this.querySelector('img')!
             );
@@ -68,32 +70,12 @@ const face = readFileSync('./src/assets/face.webp', 'base64');
         left: 0;
     }
 
-    /* Stands in for the ribbon in the hero when there is no WebGL */
-    .spectrum:global(.fallback)::before {
-        content: '';
-        position: absolute;
-        inset: 0 0 auto;
-        height: 150vh;
-        background: radial-gradient(
-            95vw var(--drop, 98vh) at 0 0,
-            transparent 100%,
-            #a82035 107%,
-            #f9323f 111%,
-            #ff9a0f 117%,
-            #f2f23c 122%,
-            #4ae69f 127%,
-            #1479e0 134%,
-            #f2f23c 135%,
-            #f9323f 136%,
-            transparent 137%
-        );
+    .light {
+        opacity: 0;
     }
 
-    @media (max-width: 1023px) {
-        .spectrum:global(.fallback)::before {
-            --drop: 45vh;
-            top: 78vh;
-            height: 65vh;
-        }
+    .light:global(.ready) {
+        opacity: 1;
+        transition: opacity 0.4s;
     }
 </style>

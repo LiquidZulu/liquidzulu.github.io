@@ -1,0 +1,115 @@
+// Where the ribbon goes: the curve through the knots, and a grid to look it up from.
+
+export interface Knot {
+    x: number;
+    y: number;
+    width: number;
+    split: number;
+    dither: number;
+}
+
+export interface Point extends Knot {
+    along: number;
+}
+
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+// The path is worked out once per layout, on a grid this many px apart.
+export const CELL = 16;
+export const MARGIN = 4;
+const STEP = 24; // px between points on the path
+
+// A Hermite spline through every knot. It leaves each one heading halfway between the way it came and the way it is going, and as fast as the gap is long, which keeps the bends round however unevenly the knots are spaced.
+export const spline = (knots: Knot[]): Point[] => {
+    const points: Point[] = [];
+    const towards = (a: Knot, b: Knot) => {
+        const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        return { x: (b.x - a.x) / length, y: (b.y - a.y) / length };
+    };
+    const heading = knots.map((knot, i) => {
+        const next = knots[i + 1] && towards(knot, knots[i + 1]);
+        const came = knots[i - 1] ? towards(knots[i - 1], knot) : next;
+        const { x: bx, y: by } = next ?? came;
+        const length = Math.hypot(came.x + bx, came.y + by) || 1;
+        return { x: (came.x + bx) / length, y: (came.y + by) / length };
+    });
+    let along = 0;
+    for (let i = 0; i < knots.length - 1; i++) {
+        const [a, b] = [knots[i], knots[i + 1]];
+        const speed = Math.hypot(b.x - a.x, b.y - a.y);
+        const last = i === knots.length - 2 ? 1 : 0;
+        const steps = Math.ceil(speed / STEP) || 1;
+        for (let step = 0; step < steps + last; step++) {
+            const u = step / steps;
+            const ease = u * u * (3 - 2 * u);
+            const leave = u * (1 - u) * (1 - u) * speed;
+            const arrive = u * u * (u - 1) * speed;
+            const axis = (k: 'x' | 'y') =>
+                lerp(a[k], b[k], ease) +
+                leave * heading[i][k] +
+                arrive * heading[i + 1][k];
+            const x = axis('x');
+            const y = axis('y');
+            const before = points[points.length - 1];
+            if (before) along += Math.hypot(x - before.x, y - before.y);
+            points.push({
+                x,
+                y,
+                along,
+                width: lerp(a.width, b.width, ease),
+                split: lerp(a.split, b.split, ease),
+                dither: lerp(a.dither, b.dither, ease),
+            });
+        }
+    }
+    return points;
+};
+
+// For every point on the grid near the ribbon: how far across it is, how far along, and what the ribbon is doing there. Points it never gets close to are put infinitely far along, where nothing is drawn.
+export const plot = (points: Point[], cols: number, rows: number) => {
+    const field = new Float32Array(cols * rows * 4);
+    const nearest = new Float32Array(cols * rows).fill(Infinity);
+    for (let i = 0; i < field.length; i += 4) field[i + 1] = 1e4;
+
+    const grid = (v: number) => v / CELL + MARGIN;
+    for (let n = 1; n < points.length; n++) {
+        const a = points[n - 1];
+        const b = points[n];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const length2 = dx * dx + dy * dy || 1;
+        const reach = Math.max(a.width, b.width) * 0.9 + CELL * 2;
+        const top = Math.max(0, Math.ceil(grid(Math.min(a.y, b.y) - reach)));
+        const bottom = Math.min(
+            rows - 1,
+            Math.floor(grid(Math.max(a.y, b.y) + reach))
+        );
+        const left = Math.max(0, Math.ceil(grid(Math.min(a.x, b.x) - reach)));
+        const right = Math.min(
+            cols - 1,
+            Math.floor(grid(Math.max(a.x, b.x) + reach))
+        );
+        for (let row = top; row <= bottom; row++) {
+            const py = (row - MARGIN) * CELL - a.y;
+            for (let col = left; col <= right; col++) {
+                const px = (col - MARGIN) * CELL - a.x;
+                let u = (px * dx + py * dy) / length2;
+                u = u < 0 ? 0 : u > 1 ? 1 : u;
+                const ex = px - u * dx;
+                const ey = py - u * dy;
+                const distance = ex * ex + ey * ey;
+                const at = row * cols + col;
+                if (distance >= nearest[at]) continue;
+                nearest[at] = distance;
+                const side = dy * px - dx * py < 0 ? -1 : 1;
+                field[at * 4] =
+                    (side * Math.sqrt(distance)) / lerp(a.width, b.width, u) +
+                    0.55;
+                field[at * 4 + 1] = lerp(a.along, b.along, u) / 1000;
+                field[at * 4 + 2] = lerp(a.split, b.split, u);
+                field[at * 4 + 3] = lerp(a.dither, b.dither, u);
+            }
+        }
+    }
+    return field;
+};
