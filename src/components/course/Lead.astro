@@ -1,6 +1,6 @@
 ---
 /*
-How a course or a lesson opens: what it is called, what it is about, and its photo. `ribbon` is where the ribbon goes behind it, see Spectrum.astro. Without one the photo gets that room too, and `infra` is for the photo of a course, see Photo.astro.
+How a course, a lesson, or a script opens: what it is called, what it is about, and its photo. `ribbon` is where the ribbon goes behind it, see Spectrum.astro. Without one the photo gets that room too, and `infra` is for the photo of a course, see Photo.astro. With `whole` nothing of the photo is cut off, for the ones that have words in them.
 */
 import Photo from './Photo.astro';
 
@@ -11,6 +11,7 @@ const {
     ribbon,
     ribbonSm,
     infra,
+    whole,
     heading: Heading = 'h1',
     lazy,
     class: className,
@@ -22,7 +23,7 @@ const size = title.length > 45 ? 4.7 : title.length > 26 ? 5.3 : 7.4;
 ---
 
 <div
-    class:list={['lead', { plain: !ribbon }, className]}
+    class:list={['lead', { plain: !ribbon, whole }, className]}
     style={`--fit:${longest * 0.56};--size:${size}`}
     data-ribbon={ribbon}
     data-ribbon-sm={ribbonSm}>
@@ -61,6 +62,19 @@ const size = title.length > 45 ? 4.7 : title.length > 26 ? 5.3 : 7.4;
         inset: 0 0 auto;
         z-index: -1;
         height: 52svh;
+    }
+
+    .lead.whole {
+        padding-top: calc(4.5rem + 56.25vw);
+    }
+
+    .whole > :global(.photo) {
+        --mask: linear-gradient(90deg, #0000, #000 5% 95%, #0000),
+            linear-gradient(#0000, #000 7% 93%, #0000);
+        inset: 3.5rem auto auto 50%;
+        height: 56.25vw;
+        aspect-ratio: var(--ratio);
+        translate: -50% 0;
     }
 
     .lead :is(h1, h2) {
@@ -125,6 +139,25 @@ const size = title.length > 45 ? 4.7 : title.length > 26 ? 5.3 : 7.4;
 
         .plain > :global(.photo) {
             height: 100%;
+        }
+
+        .lead.whole {
+            padding-top: 6rem;
+        }
+
+        .whole > :global(.photo) {
+            --mask: linear-gradient(90deg, #0000, #000 5% 95%, #0000),
+                linear-gradient(#0000, #000 7% 93%, #0000);
+            inset: 50% calc(var(--gutter) * 0.4) auto auto;
+            width: min(51vw, 66svh * var(--ratio));
+            height: auto;
+            aspect-ratio: var(--ratio);
+            translate: 0 -54%;
+        }
+
+        .whole :is(h1, h2),
+        .whole .about {
+            max-width: 40vw;
         }
 
         .lead :is(h1, h2) {
