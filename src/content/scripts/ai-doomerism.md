@@ -1,6 +1,6 @@
 ---
-title: "Not Even AI Doomers Believe in Doomerism"
-description: "The doomers claim that if anyone builds an artificial superintelligence, everyone dies. Their argument does not hold up, they do not live as if it were true, and there is a lot of money in saying it."
+title: "The Grift of AI Doomerism"
+description: "AI doomers claim that if anyone builds an artificial superintelligence, everyone dies. Do they live as if they believe this?"
 date: 2026-12-10
 ---
 
