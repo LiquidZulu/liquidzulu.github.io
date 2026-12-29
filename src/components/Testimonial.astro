@@ -1,10 +1,22 @@
 ---
 import { getEntryBySlug } from 'astro:content';
+import { getImage } from 'astro:assets';
 import { parse } from '../util/parse';
 
 const { slug, active } = Astro.props;
 const testimonial = await getEntryBySlug('testimonials', slug);
 const { name, job, link, duration } = testimonial.data;
+
+const portraits = import.meta.glob<{ default: ImageMetadata }>(
+    '../assets/pfp/*.png'
+);
+const { default: src } = await portraits[`../assets/pfp/${slug}.png`]();
+const portrait = await getImage({
+    src,
+    width: 192,
+    height: 192,
+    format: 'webp',
+});
 
 // not everybody has something to link to
 const Tag = link ? 'a' : 'div';
@@ -15,7 +27,7 @@ const Tag = link ? 'a' : 'div';
     title={'Testimonial from ' + name}
     href={link || undefined}>
     <div class="person">
-        <img src={`/pfp/${testimonial.data.slug}.png`} alt="" />
+        <img src={portrait.src} width="192" height="192" alt="" />
         <div>
             <h2>{parse(name)}</h2>
             <p>{parse(job)}</p>
