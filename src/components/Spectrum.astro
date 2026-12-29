@@ -73,19 +73,27 @@ const face = readFileSync('./src/assets/face.webp', 'base64');
         content: '';
         position: absolute;
         inset: 0 0 auto;
-        height: 100vh;
-        background: linear-gradient(
-            155deg,
-            transparent 29%,
-            #a82035 35%,
-            #f9323f 39%,
-            #ff9a0f 44.5%,
-            #f2f23c 49%,
-            #4ae69f 53%,
-            #1479e0 58.5%,
-            #f2f23c 59.1%,
-            #f9323f 59.7%,
-            transparent 60.5%
+        height: 150vh;
+        background: radial-gradient(
+            95vw var(--drop, 98vh) at 0 0,
+            transparent 100%,
+            #a82035 107%,
+            #f9323f 111%,
+            #ff9a0f 117%,
+            #f2f23c 122%,
+            #4ae69f 127%,
+            #1479e0 134%,
+            #f2f23c 135%,
+            #f9323f 136%,
+            transparent 137%
         );
+    }
+
+    @media (max-width: 1023px) {
+        .spectrum:global(.fallback)::before {
+            --drop: 45vh;
+            top: 78vh;
+            height: 65vh;
+        }
     }
 </style>

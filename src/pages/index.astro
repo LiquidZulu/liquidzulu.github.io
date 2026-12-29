@@ -31,10 +31,10 @@ import Layout from '../layouts/Layout.astro';
 
         <header
             class="opening"
-            data-ribbon="1.15 .0 .25 0 0, .62 .42 .25 0 0, .12 .78 .25 0 0, -.2 1.16 .22 0 0"
-            data-ribbon-face=".77 .3 .25 -26"
-            data-ribbon-sm="1.3 .15 .46 0 0, .5 .43 .46 0 0, -.45 .64 .42 0 0, -.45 1 .42 0 .4"
-            data-ribbon-face-sm=".66 .375 .48 -36">
+            data-ribbon="1.22 .05 .22 0 0, .86 .42 .22 0 0, .515 .97 .22 0 0, -.24 1.32 .17 0 0"
+            data-ribbon-face=".822 .495 .195 -22"
+            data-ribbon-sm="1.4 .49 .46 0 0, .5 .69 .46 0 0, -.45 .85 .42 0 0, -.45 1 .42 0 .4"
+            data-ribbon-face-sm=".62 .665 .46 -20">
             <div class="title">
                 <h1>Philosophy Distilled</h1>
                 <p>
@@ -159,7 +159,7 @@ import Layout from '../layouts/Layout.astro';
 
     .title p {
         margin-top: 1.5rem;
-        font-size: clamp(1.4rem, 2.3vw, 2.4rem);
+        font-size: clamp(1.4rem, 2.3vw, 2.9rem);
         font-weight: 500;
         letter-spacing: -0.015em;
     }
@@ -230,8 +230,7 @@ import Layout from '../layouts/Layout.astro';
 
     @media (min-width: 1024px) {
         .opening {
-            height: 100vh;
-            min-height: 44rem;
+            min-height: max(100vh, 44rem);
             grid-template-rows: auto 1fr;
         }
 
@@ -240,21 +239,20 @@ import Layout from '../layouts/Layout.astro';
         }
 
         .testimonials {
-            justify-self: end;
-            align-self: end;
-            width: min(31rem, 36vw);
-            padding-bottom: 4vh;
+            width: clamp(30rem, 44vw, 56rem);
+            margin-top: clamp(1.75rem, 5vh, 4rem);
+            /* Room for the ribbon to pass underneath, however long the quote and short the window */
+            margin-bottom: 10vw;
         }
 
         .down {
             position: absolute;
-            bottom: 4vh;
-            left: 50%;
-            margin-left: -0.5em;
+            top: calc(96vh - 1em);
+            left: 86%;
         }
 
         #\31 {
-            padding-top: 30vh;
+            padding-top: 40vh;
         }
 
         section h2,
@@ -273,10 +271,6 @@ import Layout from '../layouts/Layout.astro';
     }
 
     @media (max-width: 1023px) {
-        .title {
-            min-height: 92vh;
-        }
-
         section {
             padding-block: 18vh;
         }
@@ -286,11 +280,12 @@ import Layout from '../layouts/Layout.astro';
         }
 
         .testimonials {
-            padding: 2rem 0;
+            margin-top: 2.25rem;
         }
 
         .down {
             justify-self: center;
+            margin-top: 68vh;
         }
     }
 
