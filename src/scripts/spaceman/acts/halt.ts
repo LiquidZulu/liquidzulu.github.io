@@ -11,10 +11,10 @@ export const halt: Act = {
         // Out it goes, and then he means it
         const [reach, x, y] = keys(
             t,
-            [0, 1, -78, -30],
-            [0.3, 1.32, -92, -44],
-            [1.9, 1.32, -92, -44],
-            [2.4, 1, -78, -30]
+            [0, 1, -80, -20],
+            [0.3, 1.3, -88, -27],
+            [1.9, 1.3, -88, -27],
+            [2.4, 1, -80, -20]
         );
         const size = reach + wobble(t, 0.28, 3, 5) * 0.08;
         const no = ease((t - 0.7) / 0.2) * ease((1.9 - t) / 0.3);
@@ -33,11 +33,12 @@ export const halt: Act = {
         return {
             him: say`translate(0 ${bob})`,
             head: say`rotate(${turn + no * wave(t, 0.5) * 9} 0 -20)`,
-            ...limb('left', [-30, -2], [x, y], 1, 96),
+            // Elbow down, forearm up
+            ...limb('left', [-30, -2], [x, y], -1, 86),
             ...limb('right', [30, -2], [tin[0] - 8, tin[1] + 8], -1, 84),
             ...limb('left-leg', [-16, 56], [-24 + wave(t, 6) * 3, 110], 1, 58),
             ...limb('right-leg', [16, 56], [24 + wave(t, 3) * 3, 110], -1, 58),
-            palm: say`translate(${x - 3} ${y - 6})rotate(-8)scale(${size})`,
+            palm: say`translate(${x} ${y})rotate(-6)scale(${size})`,
             tin: say`translate(${tin[0]} ${tin[1]})rotate(${
                 rattle * wave(t, 0.2, 0.2) * 9 + hit * 0.8
             })`,

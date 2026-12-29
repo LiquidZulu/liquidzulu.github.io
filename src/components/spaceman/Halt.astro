@@ -6,8 +6,9 @@ import { halt } from '../../scripts/spaceman/acts';
 
 const pose = halt.pose(halt.still, Infinity);
 
-const fingers = ['M-15-6-20-31', 'M-5-9-7-41', 'M6-9 7-40', 'M16-5 20-31'];
-const hand = [...fingers, 'M14 8 32-6'];
+// From the wrist up
+const fingers = ['M-15-26-20-51', 'M-5-29-7-61', 'M6-29 7-60', 'M16-25 20-51'];
+const hand = [...fingers, 'M14-12 32-26'];
 ---
 
 <Act name="halt" viewBox="-145 -128 280 262">
@@ -33,12 +34,12 @@ const hand = [...fingers, 'M14 8 32-6'];
             <ellipse cy="-22" rx="25" ry="8" fill="var(--grey)"></ellipse>
             <path stroke-width="6" d="M-11-22H11"></path>
         </g>
-        <Limb name="left" pose={pose} />
+        <Limb name="left" pose={pose} wears="sleeve" />
         <g data-part="palm" transform={pose.palm}>
             {hand.map(d => <path stroke-width="17" d={d} />)}
             <rect
                 x="-22"
-                y="-14"
+                y="-34"
                 width="43"
                 height="38"
                 rx="14"
