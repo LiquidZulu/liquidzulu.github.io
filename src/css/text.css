@@ -1,4 +1,4 @@
-/* The text of a lesson, as it comes out of lessonMarkdown.ts */
+/* The text of a lesson, as it comes out of textMarkdown.ts */
 .spectral article {
     font-size: clamp(1.15rem, 0.6rem + 0.62vw, 1.9rem);
     line-height: 1.62;

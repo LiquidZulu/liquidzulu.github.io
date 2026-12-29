@@ -22,7 +22,7 @@ import {
     wikilinksToMdLinks,
 } from './src/util/wikilinks';
 import { getSlug } from './src/util/getSlug';
-import { lessonMarkdown } from './src/util/lessonMarkdown';
+import { textMarkdown } from './src/util/textMarkdown';
 import mdx from '@astrojs/mdx';
 const files = await readdir('./src/content/brain');
 const filesProc = files
@@ -77,7 +77,7 @@ export default defineConfig({
         rehypePlugins: [
             () => (ast, file) => {
                 visit(ast, 'element', paragraphLinks);
-                if (isLesson(file)) return lessonMarkdown()(ast, file);
+                if (isLesson(file)) return textMarkdown()(ast, file);
             },
         ],
     },

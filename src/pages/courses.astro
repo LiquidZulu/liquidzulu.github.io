@@ -6,14 +6,14 @@ import Go from '../components/course/Go.astro';
 import Dig from '../components/spaceman/Dig.astro';
 import Lead from '../components/course/Lead.astro';
 import Unfinished from '../components/course/Unfinished.astro';
-import CourseLayout from '../layouts/CourseLayout.astro';
+import SpectralLayout from '../layouts/SpectralLayout.astro';
 import { courses, lessonsOf } from '../util/courses';
 import { readTimeMins, readTimeReadable } from '../util/readTime';
 
 const lessons = await lessonsOf('libertarian-ethics');
 ---
 
-<CourseLayout
+<SpectralLayout
     title="Courses | Philosophy Distilled"
     slug="courses"
     path="courses"
@@ -53,7 +53,7 @@ const lessons = await lessonsOf('libertarian-ethics');
             </li>
         </ul>
     </main>
-</CourseLayout>
+</SpectralLayout>
 
 <style>
     main {

@@ -1,13 +1,7 @@
 ---
-import '../css/lesson.css';
-import Archivo from '../components/Archivo.astro';
-import ScrollArrow from '../components/ScrollArrow.astro';
 import Contents from '../components/course/Contents.astro';
-import Go from '../components/course/Go.astro';
-import Lead from '../components/course/Lead.astro';
 import Pages from '../components/course/Pages.astro';
-import Stars from '../components/course/Stars.astro';
-import CourseLayout from '../layouts/CourseLayout.astro';
+import TextLayout from '../layouts/TextLayout.astro';
 import { courses, lessonsOf, type Course } from '../util/courses';
 import { readTimeMins, readTimeReadable } from '../util/readTime';
 
@@ -46,164 +40,27 @@ const next = upcoming
           title: courses[course].title,
           about: courses[course].subtitle,
           time: time(...lessons),
+          infra: true,
       };
 ---
 
-<CourseLayout
+<TextLayout
     title={`${data.title} | ${courses[course].title}`}
+    name={data.title}
     description={data.description}
-    ptype="article"
-    published={data.date}
+    date={data.date}
     slug={slug}
     path={`courses/${course}/${slug}`}
-    skip="#md-content">
-    <header>
-        <Stars />
-        <Lead slug={slug} title={data.title} time={time(lesson)}>
-            {data.description}
-            <ScrollArrow slot="after" href="#md-content" />
-        </Lead>
-    </header>
-    <Archivo />
-
-    <main id="md-content">
-        <Contents course={course} lessons={lessons} n={n} headings={headings} />
-        <article><Content /></article>
-    </main>
-
-    <a class="next" rel="next" href={`/${next.slug}`}>
-        <Stars />
-        <Lead
-            heading="h2"
-            lazy
-            infra={!upcoming}
-            slug={next.slug}
-            title={next.title}
-            time={next.time}>
-            {next.about}
-            <Go slot="then" />
-        </Lead>
-    </a>
-
-    <div class="within-reach">
-        <Pages course={course} lessons={lessons} n={n} />
-    </div>
-    <a
-        class="video button"
-        href="https://ko-fi.com/liquidzulu/tiers"
-        target="_blank">
-        <img src="/kofi.png" alt="" loading="lazy" />
-        Get this course on video!
-    </a>
-</CourseLayout>
-
-<script>
-    // What stays on the screen comes in once the opening is gone, and the video once you have had a good look
-    const opening = document.querySelector('header')!;
-    const appear = (selector: string, after: number) =>
-        new IntersectionObserver(
-            ([{ isIntersecting }]) =>
-                document
-                    .querySelector(selector)!
-                    .classList.toggle('here', !isIntersecting),
-            { rootMargin: `${after}px 0px 0px` }
-        ).observe(opening);
-    appear('.within-reach', -250);
-    appear('.video', Math.max(4000 - opening.offsetHeight, 0));
-
-    // At the end there is a bigger way to the next lesson, in the same place
-    new IntersectionObserver(([{ isIntersecting }]) =>
-        document
-            .querySelector('.within-reach')!
-            .classList.toggle('done', isIntersecting)
-    ).observe(document.querySelector('.next .go')!);
-</script>
-
-<style>
-    header,
-    .next {
-        position: relative;
-        display: block;
-        overflow: clip;
-    }
-
-    #md-content {
-        timeline-scope: --reading;
-    }
-
-    article {
-        view-timeline: --reading;
-        max-width: 44rem;
-        margin-inline: auto;
-        padding: 10vh var(--gutter) 18vh;
-    }
-
-    .within-reach,
-    .video {
-        position: fixed;
-        bottom: 1.25rem;
-        z-index: 20;
-        opacity: 0;
-        translate: 0 2rem;
-        visibility: hidden;
-        transition:
-            opacity 0.25s,
-            translate 0.25s,
-            background-color 0.2s,
-            visibility 0.25s;
-    }
-
-    .here:not(.done) {
-        opacity: 1;
-        translate: none;
-        visibility: visible;
-    }
-
-    .within-reach {
-        inset-inline: 0;
-        width: fit-content;
-        margin-inline: auto;
-        border: 2px solid var(--void);
-    }
-
-    .video {
-        display: none;
-        right: 4.5rem;
-        align-items: center;
-        gap: 0.7rem;
-        padding: 0.35rem 1rem 0.35rem 0.6rem;
-        font-size: 0.95rem;
-    }
-
-    .video img {
-        height: 1.9rem;
-    }
-
-    @media (min-width: 864px) {
-        .video {
-            display: flex;
-        }
-    }
-
-    @media (min-width: 1132px) {
-        .within-reach {
-            display: none;
-        }
-
-        #md-content {
-            display: grid;
-            grid-template-columns: minmax(17rem, 23vw) 1fr;
-        }
-
-        article {
-            max-width: calc(37em + 2 * var(--gutter));
-            margin-left: 8vw;
-        }
-
-        /* Below the contents, clear of the text */
-        .video {
-            right: auto;
-            left: calc(var(--gutter) - 0.6rem);
-        }
-    }
-</style>
+    time={time(lesson)}
+    next={next}
+    support="Get this course on video!">
+    <Contents
+        slot="contents"
+        course={course}
+        lessons={lessons}
+        n={n}
+        headings={headings}
+    />
+    <Content />
+    <Pages slot="reach" course={course} lessons={lessons} n={n} />
+</TextLayout>

@@ -7,7 +7,7 @@ import Go from '../components/course/Go.astro';
 import Lead from '../components/course/Lead.astro';
 import Photo from '../components/course/Photo.astro';
 import Halt from '../components/spaceman/Halt.astro';
-import CourseLayout from '../layouts/CourseLayout.astro';
+import SpectralLayout from '../layouts/SpectralLayout.astro';
 import { courses, lessonsOf, type Course } from '../util/courses';
 import { readTimeMins, readTimeReadable } from '../util/readTime';
 
@@ -19,7 +19,7 @@ const { title, subtitle, kofi } = courses[course];
 const lessons = await lessonsOf(course);
 ---
 
-<CourseLayout title={title} slug={course} path={`courses/${course}`} skip="#1">
+<SpectralLayout title={title} slug={course} path={`courses/${course}`} skip="#1">
     <main>
         <Spectrum />
         <header>
@@ -97,7 +97,7 @@ const lessons = await lessonsOf(course);
             </ul>
         </div>
     </main>
-</CourseLayout>
+</SpectralLayout>
 
 <style>
     main {

@@ -82,7 +82,7 @@ const linkTo = (id: string) => ({
     children: [],
 });
 
-export const lessonMarkdown = () => async (ast: any, file: any) => {
+export const textMarkdown = () => async (ast: any, file: any) => {
     // The footnotes are written as HTML, which is still just text at this point
     const tree = rehypeRaw()(ast, file) as any;
     rehypeHeadingIds()(tree, file);
