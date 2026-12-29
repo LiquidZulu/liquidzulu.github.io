@@ -8,6 +8,7 @@ import { visit } from 'unist-util-visit';
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { copyMotionCanvasDeps } from './src/integrations/motionCanvas.mjs';
+import { inlineStyles } from './src/integrations/inlineStyles.mjs';
 import { regexReplace } from './src/util/regexReplace';
 import {
     unicodeArrows,
@@ -41,6 +42,7 @@ export default defineConfig({
             ['png']
         ),
         mdx(),
+        inlineStyles(['index.html']),
     ],
     vite: {
         build: {

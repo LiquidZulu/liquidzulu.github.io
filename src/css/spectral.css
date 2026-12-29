@@ -3,6 +3,28 @@
 @import '@fontsource-variable/archivo/wdth.css';
 @import '@fontsource-variable/archivo/wdth-italic.css';
 
+/* Arial at the proportions of Archivo, so that nothing moves when Archivo arrives */
+@font-face {
+    font-family: 'Archivo Fallback';
+    font-weight: 100 500;
+    src: local('Arial'), local('Liberation Sans');
+    size-adjust: 98.5%;
+    ascent-override: 89.1%;
+    descent-override: 21.3%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: 'Archivo Fallback';
+    font-weight: 600 900;
+    src: local('Arial Bold'), local('Arial-BoldMT'),
+        local('Liberation Sans Bold');
+    size-adjust: 94.5%;
+    ascent-override: 92.9%;
+    descent-override: 22.2%;
+    line-gap-override: 0%;
+}
+
 .spectral {
     --void: #06050a;
     --light: #f7f3ee;
@@ -19,7 +41,8 @@
     isolation: isolate;
     background: var(--void);
     color: var(--light);
-    font-family: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+    font-family: 'Archivo Variable', 'Archivo Fallback', ui-sans-serif,
+        system-ui, sans-serif;
 }
 
 html:has(.spectral),
