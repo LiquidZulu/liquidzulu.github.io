@@ -13,11 +13,19 @@ const open = (href: string) => {
 };
 
 // For browsers that cannot do that. The pages have nearly everything in them, so then there is not much left to wait for either.
+// The links with `prefetch` are up to Astro.
 const fetched = new Set([location.pathname]);
-const download = ({ href, origin, pathname }: HTMLAnchorElement) => {
-    if (origin !== location.origin || fetched.has(pathname)) return;
+const download = ({ href, origin, pathname, relList }: HTMLAnchorElement) => {
+    if (
+        origin !== location.origin ||
+        relList.contains('prefetch') ||
+        fetched.has(pathname)
+    )
+        return;
     fetched.add(pathname);
-    fetch(href, { priority: 'low' } as RequestInit).catch(() => {});
+    fetch(href, { priority: 'low' } as RequestInit)
+        .then(answer => answer.text())
+        .catch(() => {});
 };
 
 export const upcoming = () => {
