@@ -114,6 +114,34 @@ export const plot = (points: Point[], cols: number, rows: number) => {
     return field;
 };
 
+// How much of the ribbon has to be drawn before all of what can be seen of it is there, up to where it first goes out of view. Its middle can be long gone while the rest of its width is still in a corner, so this looks at all of that. The numbers are for how the shader fades it in.
+export const covers = (
+    points: Point[],
+    width: number,
+    height: number,
+    unit: number
+) => {
+    let drawn = 0;
+    for (let i = 1; i < points.length; i++) {
+        const [a, b] = [points[i - 1], points[i]];
+        const length = b.along - a.along || 1;
+        const across = {
+            x: ((b.y - a.y) / length) * b.width,
+            y: ((a.x - b.x) / length) * b.width,
+        };
+        let visible = false;
+        for (let t = 0; t <= 1; t += 0.05) {
+            const x = b.x + across.x * (t - 0.55);
+            const y = b.y + across.y * (t - 0.55);
+            if (x < 0 || x > width || y < 0 || y > height) continue;
+            visible = true;
+            drawn = Math.max(drawn, b.along + unit * 0.3 * (1.3 + t * 0.7));
+        }
+        if (drawn && !visible) break;
+    }
+    return drawn;
+};
+
 const NARROW = 1024;
 
 // What the page has to say about the ribbon. Everything is in px from the top left of the page.

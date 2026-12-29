@@ -1,5 +1,5 @@
 // The renderer behind Spectrum.astro, see there for how the path is declared.
-import { CELL, MARGIN, plot, survey } from './path';
+import { CELL, covers, MARGIN, plot, survey } from './path';
 import { FRAGMENT, VERTEX } from './shader';
 import { stargazer } from './stars';
 import { palette } from './palette';
@@ -10,7 +10,7 @@ interface Scene {
     unit: number;
     length: number;
     enters: number; // how far along it is when it comes onto the page
-    firstScreen: number;
+    covers: number; // and when all that the first screen shows of it is there
     field: Float32Array;
     cols: number;
     rows: number;
@@ -24,8 +24,9 @@ const OVERSCAN = 192;
 // Has to give a whole number of buffer pixels at every render scale, otherwise the grain shimmers when the canvas moves.
 const SNAP = 32;
 
-// How long the ribbon takes to draw itself across the first screen, in ms.
-const INTRO = 1300;
+// How long the ribbon takes to draw itself across the first screen, and then the rest of the page, in ms.
+const INTRO = 1400;
+const REST = 1000;
 
 // Buffer px per css px. It starts at the first that the screen can show, and moves down if the GPU cannot keep up.
 const SCALES = [1.5, 1, 0.75, 0.5];
@@ -122,15 +123,13 @@ export const startSpectrum = (
         const field = plot(points, cols, rows);
         const enters =
             points.find(p => p.x < width + p.width * 0.2)?.along ?? 0;
-        const firstScreen =
-            points.find(p => p.x < 0 || p.y > innerHeight)?.along ?? length;
         scene = {
             width,
             height,
             unit,
             length,
             enters,
-            firstScreen,
+            covers: covers(points, width, innerHeight, unit),
             field,
             cols,
             rows,
@@ -157,14 +156,19 @@ export const startSpectrum = (
         }
     };
 
-    // How much of the ribbon there is by now. Eases to the edge of the first screen, then finishes the rest out of sight.
+    // How much of the ribbon there is by now. It slows down a little on its way across the first screen, and then speeds up from there to finish the rest out of sight. There can be no sudden change of speed in between, that would show.
     const drawn = () => {
-        const done = intro / INTRO;
-        const { enters, firstScreen, length } = scene;
-        const seen = firstScreen * 1.35;
-        return done < 1
-            ? enters + (seen - enters) * (1 - (1 - done) ** 2.2)
-            : seen + (done - 1) * length * 1.5;
+        const { enters, covers, length } = scene;
+        const seen = covers - enters;
+        const rest = length - covers;
+        const done = Math.min(intro / INTRO, 1);
+        const after = Math.max(intro - INTRO, 0);
+        return (
+            enters +
+            seen * done * (1.3 - 0.3 * done) +
+            ((seen * 0.7) / INTRO) * after +
+            rest * (after / REST) ** 2
+        );
     };
 
     const texture = (unit: number, wrapped = false) => {
@@ -394,7 +398,7 @@ export const startSpectrum = (
         intro += passed;
         if (busy(now)) return;
         anchor();
-        const drawing = intro < INTRO * 2;
+        const drawing = intro < INTRO + REST;
 
         // After that it moves slowly enough that 30fps looks the same as 60.
         const wait = drawing ? 12 : 32;

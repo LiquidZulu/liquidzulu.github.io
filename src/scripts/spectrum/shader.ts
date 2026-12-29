@@ -147,7 +147,7 @@ void main() {
         // The path stops at the star.
         col = mix(VOID, col, smoothstep(uLength - 2., uLength - 50., along));
 
-        // Drawing itself in: red arrives first and blue last, scattered like the grain.
+        // Drawing itself in: red arrives first and blue last, scattered like the grain. If this changes then covers() in path.ts has to as well.
         float arrived = (uDrawn - along) / (uUnit * .3) - clamp(t, 0., 1.) * .7;
         col = mix(VOID, col, smoothstep(0., 1., arrived + grain * .6));
     }
