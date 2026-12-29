@@ -1,5 +1,5 @@
 // "Theres a problem...": there are far too many books, and just when he thinks he is getting somewhere another one lands on the pile.
-import { keys, limb, say, wave, wobble, type Act } from '../rig';
+import { ease, keys, limb, say, wave, wobble, type Act } from '../rig';
 
 const LANDS = 6.4;
 
@@ -7,7 +7,7 @@ export const options: Act = {
     length: 11,
     still: 5.6,
     pose: t => {
-        const despair = t > 4.7 && t < 6.3 ? 1 : 0;
+        const despair = ease((t - 4.7) / 0.2) * ease((6.5 - t) / 0.4);
         const [turn, x, y] = keys(
             t,
             [0, -6, -2, 0],
