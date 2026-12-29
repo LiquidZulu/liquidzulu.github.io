@@ -1,0 +1,244 @@
+---
+/*
+A spaceman who has found somewhere quiet to read. He is past the first screen, so that nothing competes with the text when the page loads, and drifts in once you have scrolled to him.
+*/
+---
+
+<div class="spaceman reveal" aria-hidden="true">
+    <svg viewBox="-100 -112 200 224">
+        <defs>
+            <clipPath id="visor">
+                <rect x="-32" y="-72" width="64" height="46" rx="23"></rect>
+            </clipPath>
+        </defs>
+
+        <rect class="pack" x="-49" y="-36" width="98" height="82" rx="20"
+        ></rect>
+
+        <g class="limb">
+            <path d="M20 50C62 44 78 66 52 78S14 84-8 82"></path>
+            <path d="M20 50C62 44 78 66 52 78S14 84-8 82"></path>
+            <path class="boot" d="M12 83-8 82"></path>
+            <path d="M-20 50C-62 44-78 66-52 78S-14 90 8 92"></path>
+            <path d="M-20 50C-62 44-78 66-52 78S-14 90 8 92"></path>
+            <path class="boot" d="M-10 90 10 92"></path>
+        </g>
+
+        <rect class="suit" x="-34" y="-26" width="68" height="86" rx="28"
+        ></rect>
+
+        <g class="head">
+            <path class="antenna" d="M30-88 40-104"></path>
+            <circle class="light" cx="41" cy="-106" r="5"></circle>
+            <rect class="ear" x="-53" y="-66" width="106" height="30" rx="11"
+            ></rect>
+            <circle class="suit" cy="-54" r="45"></circle>
+            <rect class="glass" x="-32" y="-72" width="64" height="46" rx="23"
+            ></rect>
+            <g class="reflection" clip-path="url(#visor)">
+                <path stroke="var(--red)" d="M-44-38Q4-42 34-84"></path>
+                <path stroke="var(--orange)" d="M-43-33Q7-37 38-80"></path>
+                <path stroke="var(--yellow)" d="M-42-28Q10-32 42-76"></path>
+                <path stroke="var(--green)" d="M-41-23Q13-27 46-72"></path>
+                <path stroke="var(--blue)" d="M-40-18Q16-22 50-68"></path>
+            </g>
+            <path class="shine" d="M-23-54Q-21-63-12-65"></path>
+        </g>
+
+        <path class="page" d="M0 12Q-18-2-37 4V44L0 54Z"></path>
+        <path class="page" d="M0 12Q18-2 37 4V44L0 54Z"></path>
+        <path class="page turning" d="M0 12Q18-4 36 0V42L0 54Z"></path>
+        <path class="cover" d="M0 19-41 9V50L0 61 41 50V9Z"></path>
+        <path class="spine" d="M0 19V61"></path>
+
+        <g class="limb">
+            <path d="M-31-4C-62 6-62 30-43 34"></path>
+            <path d="M-31-4C-62 6-62 30-43 34"></path>
+            <path class="glove" d="M-43 34H-37"></path>
+            <path d="M31-4C62 6 62 30 43 34"></path>
+            <path d="M31-4C62 6 62 30 43 34"></path>
+            <path class="glove" d="M43 34H37"></path>
+        </g>
+    </svg>
+</div>
+
+<script>
+    const observer = new IntersectionObserver(entries => {
+        for (const { target, isIntersecting } of entries)
+            target.classList.toggle('seen', isIntersecting);
+    });
+    document.querySelectorAll('.spaceman').forEach(el => observer.observe(el));
+</script>
+
+<style>
+    .spaceman {
+        position: absolute;
+        /* The black space above the section he is in */
+        bottom: calc(100% + 8vh + 2rem);
+        right: calc(6vw + 2rem);
+        width: clamp(7rem, 9vw, 15rem);
+        pointer-events: none;
+    }
+
+    svg {
+        display: block;
+        width: 100%;
+        overflow: visible;
+        fill: none;
+        stroke: var(--void);
+        stroke-width: 5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        animation: float 13s ease-in-out infinite alternate;
+    }
+
+    .suit {
+        fill: var(--light);
+    }
+
+    .pack,
+    .ear {
+        fill: #8f8a99;
+    }
+
+    .glass {
+        fill: var(--void);
+    }
+
+    .reflection path {
+        stroke-width: 6;
+        opacity: 0.9;
+    }
+
+    .shine {
+        stroke: var(--light);
+        stroke-width: 4;
+    }
+
+    .antenna {
+        stroke: #8f8a99;
+        stroke-width: 4;
+    }
+
+    .light {
+        fill: var(--orange);
+        stroke: none;
+    }
+
+    .cover {
+        fill: var(--red);
+    }
+
+    .page {
+        fill: #ffd79c;
+        stroke-width: 3;
+        vector-effect: non-scaling-stroke;
+    }
+
+    /* Each limb twice, the wider one is the outline */
+    .limb path {
+        stroke-width: 27;
+    }
+
+    .limb path + path {
+        stroke: var(--light);
+        stroke-width: 19;
+    }
+
+    .limb .boot + path {
+        stroke: var(--void);
+        stroke-width: 27;
+    }
+
+    .limb .glove + path {
+        stroke: var(--void);
+        stroke-width: 27;
+    }
+
+    .limb path + path.boot {
+        stroke: var(--orange);
+    }
+
+    .limb path + path.glove {
+        stroke: var(--yellow);
+    }
+
+    /* Reads across both pages, then turns to the next */
+    .head {
+        transform-origin: 0 -20px;
+        animation: read 8s ease-in-out infinite;
+    }
+
+    .turning {
+        transform-origin: 0 12px;
+        animation: turn 8s ease-in-out infinite;
+    }
+
+    /* Nobody can see him, so he does not have to do anything */
+    .spaceman:not(.seen) :is(svg, .head, .turning) {
+        animation-play-state: paused;
+    }
+
+    @keyframes float {
+        from {
+            transform: translate(-3%, 4%) rotate(-9deg);
+        }
+        to {
+            transform: translate(3%, -4%) rotate(7deg);
+        }
+    }
+
+    @keyframes read {
+        0%,
+        100% {
+            transform: rotate(-5deg);
+        }
+        80% {
+            transform: rotate(6deg);
+        }
+    }
+
+    @keyframes turn {
+        0%,
+        82% {
+            transform: none;
+        }
+        89% {
+            transform: translateY(-17px) scaleX(0.12);
+        }
+        96%,
+        100% {
+            transform: scaleX(-1);
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .spaceman.reveal {
+            transition:
+                opacity 1.2s,
+                translate 3s cubic-bezier(0.15, 0.6, 0.2, 1),
+                rotate 3s cubic-bezier(0.15, 0.6, 0.2, 1);
+        }
+
+        .spaceman.reveal.waiting {
+            translate: -6rem -3rem;
+            rotate: -24deg;
+            transition: none;
+        }
+    }
+
+    @media (max-width: 1023px) {
+        .spaceman {
+            bottom: calc(100% + 2vh + 2rem);
+            right: calc(4vw + 2rem);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        svg,
+        .head,
+        .turning {
+            animation: none;
+        }
+    }
+</style>
