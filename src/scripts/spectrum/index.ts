@@ -97,8 +97,10 @@ export const startSpectrum = (
     let scene: Scene;
 
     let raf = 0;
+    let seen = false; // whether any of it is on the screen
     let ready = false;
     let stopped = false;
+    let lost = false; // there is no ribbon to draw until the browser gives it back
     let dirty = true;
     let last = -Infinity;
     let clock = 0;
@@ -159,14 +161,14 @@ export const startSpectrum = (
     // How much of the ribbon there is by now. It slows down a little on its way across the first screen, and then speeds up from there to finish the rest out of sight. There can be no sudden change of speed in between, that would show.
     const drawn = () => {
         const { enters, covers, length } = scene;
-        const seen = covers - enters;
-        const rest = length - covers;
+        const first = covers - enters;
+        const rest = Math.max(length - covers, 0);
         const done = Math.min(intro / INTRO, 1);
         const after = Math.max(intro - INTRO, 0);
         return (
             enters +
-            seen * done * (1.3 - 0.3 * done) +
-            ((seen * 0.7) / INTRO) * after +
+            first * done * (1.3 - 0.3 * done) +
+            ((first * 0.7) / INTRO) * after +
             rest * (after / REST) ** 2
         );
     };
@@ -302,7 +304,9 @@ export const startSpectrum = (
         ready = true;
     };
 
+    let started = false;
     const start = async () => {
+        started = true;
         await painted();
         // No browser shows anything new while it is starting WebGL, so the stars have to be on the screen before that
         for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
@@ -317,6 +321,7 @@ export const startSpectrum = (
             await setup();
         } else {
             // There is not going to be a ribbon, but the stars can go all the way down
+            lost = true;
             cancelAnimationFrame(raf);
             stars(scene.width, 0, innerHeight, 0, Infinity);
             frame.style.background = `url(${sky.toDataURL()})`;
@@ -377,7 +382,7 @@ export const startSpectrum = (
     };
 
     const draw = (now: number) => {
-        raf = requestAnimationFrame(draw);
+        raf = seen ? requestAnimationFrame(draw) : 0;
         const passed = Math.min(now - previous, 40) || 0;
         previous = now;
         const seconds = still.matches
@@ -431,8 +436,15 @@ export const startSpectrum = (
     };
 
     measure();
-    raf = requestAnimationFrame(draw);
-    start();
+
+    // Costs nothing while everything it is on has been scrolled past, and is not even started if it never comes on the screen
+    const watcher = new IntersectionObserver(entries => {
+        seen = entries[entries.length - 1].isIntersecting;
+        if (!seen) return;
+        if (!started) start();
+        if (!raf && !lost) raf = requestAnimationFrame(draw);
+    });
+    watcher.observe(frame);
 
     let measured = page.clientWidth + page.scrollHeight;
     const observer = new ResizeObserver(() => {
@@ -442,15 +454,18 @@ export const startSpectrum = (
     });
     observer.observe(page);
 
-    const lost = (e: Event) => {
+    const lose = (e: Event) => {
         e.preventDefault();
+        lost = true;
         ready = false;
         pending = null;
         cancelAnimationFrame(raf);
         arrow?.classList.remove('lit');
     };
-    const restored = async () => {
+    const restore = async () => {
         await setup();
+        lost = false;
+        cancelAnimationFrame(raf);
         raf = requestAnimationFrame(draw);
         arrow?.classList.add('lit');
     };
@@ -458,8 +473,8 @@ export const startSpectrum = (
         hovered = e.type === 'pointerenter' || e.type === 'focus';
     };
     addEventListener('resize', layout);
-    canvas.addEventListener('webglcontextlost', lost);
-    canvas.addEventListener('webglcontextrestored', restored);
+    canvas.addEventListener('webglcontextlost', lose);
+    canvas.addEventListener('webglcontextrestored', restore);
     for (const type of ['pointerenter', 'pointerleave', 'focus', 'blur'])
         link?.addEventListener(type, point);
 
@@ -467,9 +482,10 @@ export const startSpectrum = (
         stopped = true;
         cancelAnimationFrame(raf);
         observer.disconnect();
+        watcher.disconnect();
         removeEventListener('resize', layout);
-        canvas.removeEventListener('webglcontextlost', lost);
-        canvas.removeEventListener('webglcontextrestored', restored);
+        canvas.removeEventListener('webglcontextlost', lose);
+        canvas.removeEventListener('webglcontextrestored', restore);
         for (const type of ['pointerenter', 'pointerleave', 'focus', 'blur'])
             link?.removeEventListener(type, point);
     };
