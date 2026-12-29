@@ -160,6 +160,7 @@ export const startSpectrum = (
 
     // How much of the ribbon there is by now. It slows down a little on its way across the first screen, and then speeds up from there to finish the rest out of sight. There can be no sudden change of speed in between, that would show.
     const drawn = () => {
+        if (intro === Infinity) return intro;
         const { enters, covers, length } = scene;
         const first = covers - enters;
         const rest = Math.max(length - covers, 0);
@@ -304,10 +305,18 @@ export const startSpectrum = (
         ready = true;
     };
 
+    let scrolled = -Infinity; // when that last happened
+    const scrolling = () => (scrolled = performance.now());
+    addEventListener('scroll', scrolling, { passive: true });
+
     let started = false;
     const start = async () => {
         started = true;
         await painted();
+        // Same for anybody who is on their way down to it, that waits until they stop to read
+        while (performance.now() - scrolled < 200)
+            await new Promise(requestAnimationFrame);
+        removeEventListener('scroll', scrolling);
         // No browser shows anything new while it is starting WebGL, so the stars have to be on the screen before that
         for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
         if (stopped) return;
@@ -394,8 +403,8 @@ export const startSpectrum = (
             clock += seconds;
             last = now;
             age += still.matches ? Infinity : passed;
-            const from = Math.max(0, Math.round(scrollY));
-            stars(scene.width, from, innerHeight, clock, age);
+            const from = Math.round(-page.getBoundingClientRect().top);
+            stars(scene.width, Math.max(0, from), innerHeight, clock, age);
             return;
         }
 
@@ -437,14 +446,19 @@ export const startSpectrum = (
 
     measure();
 
-    // Costs nothing while everything it is on has been scrolled past, and is not even started if it never comes on the screen
+    // Costs nothing while everything it is on has been scrolled past, and is not even started if it never comes close to the screen
     const watcher = new IntersectionObserver(entries => {
         seen = entries[entries.length - 1].isIntersecting;
-        if (!seen) return;
-        if (!started) start();
-        if (!raf && !lost) raf = requestAnimationFrame(draw);
+        if (seen && !raf && !lost) raf = requestAnimationFrame(draw);
     });
     watcher.observe(frame);
+    const ahead = new IntersectionObserver(
+        entries => {
+            if (entries.some(e => e.isIntersecting) && !started) start();
+        },
+        { rootMargin: '-1px 0px 200%' }
+    );
+    ahead.observe(frame);
 
     let measured = page.clientWidth + page.scrollHeight;
     const observer = new ResizeObserver(() => {
@@ -483,6 +497,8 @@ export const startSpectrum = (
         cancelAnimationFrame(raf);
         observer.disconnect();
         watcher.disconnect();
+        ahead.disconnect();
+        removeEventListener('scroll', scrolling);
         removeEventListener('resize', layout);
         canvas.removeEventListener('webglcontextlost', lose);
         canvas.removeEventListener('webglcontextrestored', restore);
