@@ -33,6 +33,7 @@ uniform vec4 uFace;               // x, y, size, rotation
 uniform sampler2D uFaceMap;
 uniform sampler2D uPalette;
 uniform float uUnit;               // what the ribbon's width is measured against
+uniform float uDrawn;              // how much of the path has been drawn so far
 
 const vec3 VOID = vec3(.0235, .0196, .0392);
 
@@ -143,6 +144,10 @@ void main() {
 
     // The path stops at the star.
     col = mix(VOID, col, smoothstep(uLength - 2., uLength - 50., along));
+
+    // Drawing itself in: red arrives first and blue last, scattered like the grain.
+    float arrived = (uDrawn - along) / (uUnit * .3) - clamp(t, 0., 1.) * .7;
+    col = mix(VOID, col, smoothstep(0., 1., arrived + grain * .6));
 
     // The star.
     if (uStar.z > 0.) {
@@ -364,6 +369,9 @@ const painted = () =>
         setTimeout(resolve, 1500);
     });
 
+// How long the ribbon takes to draw itself across the first screen, in ms.
+const INTRO = 1300;
+
 export const startSpectrum = (
     canvas: HTMLCanvasElement,
     frame: HTMLElement,
@@ -386,6 +394,9 @@ export const startSpectrum = (
     let height = 0;
     let scale = 1;
     let length = 0;
+    let firstScreen = 0;
+    // Nobody wants to wait for a drawing they have already scrolled past.
+    let began = still.matches || scrollY > innerHeight / 2 ? -Infinity : NaN;
 
     const texture = (unit: number) => {
         gl.activeTexture(gl.TEXTURE0 + unit);
@@ -420,6 +431,8 @@ export const startSpectrum = (
             plot(points, cols, rows)
         );
         length = points[points.length - 1].along;
+        firstScreen =
+            points.find(p => p.x < 0 || p.y > innerHeight)?.along ?? length;
         gl.uniform1f(uniforms.uLength, length);
     };
 
@@ -466,6 +479,7 @@ export const startSpectrum = (
                 'uFaceMap',
                 'uPalette',
                 'uUnit',
+                'uDrawn',
             ].map(name => [name, gl.getUniformLocation(program, name)])
         );
         for (const unit of [0, 1, 2]) texture(unit);
@@ -599,14 +613,24 @@ export const startSpectrum = (
             }
         }
 
+        if (Number.isNaN(began)) began = now;
+        const intro = (now - began) / INTRO;
+        const drawing = intro < 2;
+
         // The movement is slow enough that 30fps looks the same as 60.
-        if (!dirty && (still.matches || now - last < 32)) return;
+        if (!dirty && !drawing && (still.matches || now - last < 32)) return;
         if (!still.matches) clock += Math.min(now - last, 100) / 1000 || 0;
         last = now;
         dirty = false;
         gl.uniform1f(uniforms.uTime, clock);
+        // Eases to the edge of the first screen, then finishes the rest out of sight.
+        gl.uniform1f(
+            uniforms.uDrawn,
+            intro < 1
+                ? firstScreen * 1.35 * (1 - (1 - intro) ** 2.2)
+                : firstScreen * 1.35 + (intro - 1) * length * 1.5
+        );
         gl.drawArrays(gl.TRIANGLES, 0, 3);
-        canvas.classList.add('ready');
     };
 
     start();
