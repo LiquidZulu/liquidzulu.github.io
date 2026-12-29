@@ -1,0 +1,43 @@
+---
+// Turns brightness into the colours of the ribbon, see Infra.astro
+import { readFileSync } from 'node:fs';
+import { palette } from '../../scripts/spectrum/palette';
+
+const colours = palette();
+const STEPS = 32;
+const channel = (c: number) =>
+    Array.from({ length: STEPS + 1 }, (_, i) =>
+        (colours[Math.round((i / STEPS) * 255) * 4 + c] / 255)
+            .toFixed(3)
+            .replace(/^0|\.?0+$/g, '')
+            .replace(/^$/, '0')
+    ).join(' ');
+
+// More contrast than they come with, so that the shadows are properly dark
+const [contrast, darker] = [1.28, -0.07];
+const brightness = [0.3, 0.59, 0.11].map(c => (c * contrast).toFixed(3));
+const row = [...brightness, 0, darker].join(' ');
+const grain = readFileSync('./src/assets/grain.png', 'base64');
+---
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter
+        id="infra"
+        x="0"
+        y="0"
+        width="1"
+        height="1"
+        color-interpolation-filters="sRGB">
+        <feColorMatrix values={`${row} ${row} ${row} 0 0 0 1 0`}
+        ></feColorMatrix>
+        <feComponentTransfer>
+            <feFuncR type="table" tableValues={channel(0)}></feFuncR>
+            <feFuncG type="table" tableValues={channel(1)}></feFuncG>
+            <feFuncB type="table" tableValues={channel(2)}></feFuncB>
+        </feComponentTransfer>
+    </filter>
+</svg>
+<style
+    is:inline
+    set:html={`:root{--grain:url(data:image/png;base64,${grain}) 0 0/96px}`}
+></style>

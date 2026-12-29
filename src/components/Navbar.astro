@@ -1,5 +1,6 @@
 ---
-const { path } = Astro.props;
+// `prefetch` is when to get the pages in the breadcrumbs, see @astrojs/prefetch
+const { path, prefetch = 'prefetch' } = Astro.props;
 let pathArr = [];
 
 if (!!path) {
@@ -24,7 +25,7 @@ if (!!path) {
                     if (!!path) {
                         return [
                             <li>
-                                <a rel="prefetch" href="/">
+                                <a rel={prefetch} href="/">
                                     home
                                 </a>
                             </li>,
@@ -32,7 +33,7 @@ if (!!path) {
                             pathArr.map(i => (
                                 <li>
                                     <a
-                                        rel="prefetch"
+                                        rel={prefetch}
                                         href={`/${i.split('/').pop()}`}>
                                         {i.split('/').pop()}
                                     </a>

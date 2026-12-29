@@ -1,0 +1,52 @@
+---
+/*
+Everything on the way from the list of courses to the end of a lesson. `path` is for the breadcrumbs, and `skip` is where the actual content starts.
+*/
+import '../css/spectral.css';
+import Layout from './Layout.astro';
+import Footer from '../components/Footer.astro';
+import Navbar from '../components/Navbar.astro';
+import SkipToContent from '../components/SkipToContent.astro';
+import InfraLight from '../components/course/InfraLight.astro';
+
+const { path, skip, ...rest } = Astro.props;
+---
+
+<Layout {...rest}>
+    <div class="spectral">
+        <InfraLight />
+        <SkipToContent href={skip} />
+        <Navbar path={path} prefetch="prefetch-intent">
+            <a rel="prefetch-intent" href="/courses" class="button nav-button">
+                courses
+            </a>
+        </Navbar>
+        <slot />
+        <Footer noShadow={true} bg />
+    </div>
+</Layout>
+
+<!-- Browsers that can will have the next page open before you have finished clicking on it -->
+<script
+    is:inline
+    type="speculationrules"
+    set:html={JSON.stringify({
+        prerender: [
+            {
+                where: {
+                    and: [
+                        { href_matches: '/*' },
+                        { not: { selector_matches: "[href^='#']" } },
+                    ],
+                },
+                eagerness: 'moderate',
+            },
+        ],
+    })}
+/>
+
+<script>
+    import { reveal } from '../scripts/reveal';
+
+    reveal(document.querySelectorAll<HTMLElement>('.reveal'));
+</script>

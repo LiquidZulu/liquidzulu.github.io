@@ -175,3 +175,28 @@ html:has(.spectral) body {
         }
     }
 }
+
+/* What the pages after the landing page have in common */
+.spectral .nav-button {
+    padding: 0.85rem 1.2rem;
+    font-size: 1rem;
+}
+
+.spectral .breadcrumbs {
+    font-size: 0.95rem;
+    font-weight: 500;
+}
+
+@media (max-width: 1023px) {
+    /* There is more of it to scroll to */
+    .spectral .breadcrumbs {
+        padding-right: 2rem;
+        mask: linear-gradient(90deg, #000 calc(100% - 3rem), #0000);
+    }
+}
+
+.spectral .time {
+    margin-top: 1.25rem;
+    color: var(--ash);
+    font-size: clamp(1.05rem, 0.85vw, 1.5rem);
+}

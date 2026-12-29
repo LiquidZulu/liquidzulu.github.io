@@ -1,61 +1,80 @@
 ---
-import '../css/global.css';
-import { getCollection } from 'astro:content';
-import Layout from '../layouts/Layout.astro';
-import { Navbar, Logo, Card, Footer, SkipToContent } from '../components';
+import Archivo from '../components/Archivo.astro';
+import Spectrum from '../components/Spectrum.astro';
+import Go from '../components/course/Go.astro';
+import Dig from '../components/spaceman/Dig.astro';
+import Lead from '../components/course/Lead.astro';
+import Unfinished from '../components/course/Unfinished.astro';
+import CourseLayout from '../layouts/CourseLayout.astro';
+import { courses, lessonsOf } from '../util/courses';
 import { readTimeMins, readTimeReadable } from '../util/readTime';
 
-const courses = {
-    'libertarian-ethics': {
-        lessons: await getCollection('libertarian-ethics'),
-    },
-};
+const lessons = await lessonsOf('libertarian-ethics');
 ---
 
-<Layout title="Courses | Philosophy Distilled" slug="courses">
-    <SkipToContent href="#cards" />
-    <main
-        class="bg-slate-900 text-slate-50 w-screen min-h-screen z-20 relative">
-        <Navbar path="courses" />
-        <Logo />
-        <div
-            class="gridlines overflow-hidden grid place-items-center blur-none px-[5vw] pb-[5vw] pt-24 w-[100vw] min-h-[100vh]">
-            <ul
-                class="flex flex-row justify-center flex-wrap gap-6 lg:gap-8 w-[90vw] mb-32">
-                <li class="text-sm">
-                    <Card
-                        href="/libertarian-ethics"
-                        title="The Fundamentals of Libertarian Ethics"
-                        img="thumb/libertarian-ethics.webp"
-                        available="true"
-                        button="go to course"
-                        footer={readTimeReadable(
+<CourseLayout
+    title="Courses | Philosophy Distilled"
+    slug="courses"
+    path="courses"
+    skip="#cards">
+    <main>
+        <Spectrum />
+        <ul id="cards">
+            <li>
+                <a
+                    class="course"
+                    rel="prefetch-intent"
+                    href="/libertarian-ethics">
+                    <Lead
+                        heading="h2"
+                        slug="libertarian-ethics"
+                        title={courses['libertarian-ethics'].title}
+                        time={readTimeReadable(
                             readTimeMins,
-                            courses['libertarian-ethics'].lessons
-                                .map(lesson => lesson.body)
-                                .join('')
-                        )}>
+                            lessons.map(lesson => lesson.body).join('')
+                        )}
+                        ribbon="1.2 .5 .2 0 0, .62 .84 .17 0 0, .3 .93 .1 0 0"
+                        ribbonSm="1.4 .4 .4 0 0, .6 .82 .34 0 0">
                         The single fastest route from novice to <span
-                            class="emphasis pr-[0.03rem]">expert</span
+                            class="emphasis">expert</span
                         > in Austrian legal theory.
-                    </Card>
-                </li>
-                <li class="text-sm">
-                    <Card
-                        href=""
-                        title="The Fundamentals of Austrian Economics"
-                        img="under-construction.png"
-                    />
-                </li>
-                <li class="text-sm">
-                    <Card
-                        href=""
-                        title="The Fundamentals of Objectivism"
-                        img="under-construction.png"
-                    />
-                </li>
-            </ul>
-        </div>
+                        <Go slot="then" />
+                    </Lead>
+                </a>
+                <Archivo />
+            </li>
+            <li>
+                <Unfinished title="The Fundamentals of Austrian Economics" />
+            </li>
+            <li>
+                <Unfinished title="The Fundamentals of Objectivism">
+                    <Dig />
+                </Unfinished>
+            </li>
+        </ul>
     </main>
-    <Footer />
-</Layout>
+</CourseLayout>
+
+<style>
+    main {
+        position: relative;
+        overflow: clip;
+    }
+
+    li :global(.dig) {
+        width: min(80vw, 22rem);
+        margin: 5rem auto 0;
+    }
+
+    /* Next to both of them */
+    @media (min-width: 1024px) {
+        li :global(.dig) {
+            position: absolute;
+            top: 0;
+            right: 11vw;
+            width: min(26vw, 40rem);
+            margin: 0;
+            translate: 0 -50%;
+        }
+    }
+</style>

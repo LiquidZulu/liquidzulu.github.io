@@ -1,0 +1,85 @@
+---
+/*
+A photo in the light of the ribbon: how bright it is decides where on the spectrum it goes, the same as it does for the grain and the edges of the ribbon itself. Which photo is up to `slug`, from public/images/thumb.
+
+It fades out into the dark by whatever is black in `--fade`, before it is coloured, so that the edges run through the spectrum as well. The ribbon shines through wherever the photo is dark, or goes behind it if there is a `--mask`. Needs InfraLight.astro to be on the page.
+*/
+import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+import { readFileSync } from 'node:fs';
+import sharp from 'sharp';
+
+interface Props {
+    slug: string;
+    sizes: string;
+    widths?: number[];
+    eager?: boolean;
+    class?: string;
+}
+const {
+    slug,
+    sizes,
+    widths = [480, 800, 1200],
+    eager,
+    class: className,
+} = Astro.props;
+
+const photos = import.meta.glob<{ default: ImageMetadata }>(
+    '/public/images/thumb/*.webp'
+);
+const { default: src } = await photos[`/public/images/thumb/${slug}.webp`]();
+
+// A few hundred bytes of the same photo, to look at until the rest of it is there
+const blur = await sharp(readFileSync(`./public/images/thumb/${slug}.webp`))
+    .resize(20)
+    .webp({ quality: 40 })
+    .toBuffer();
+---
+
+<div
+    class:list={['infra', className]}
+    style={`--blur:url(data:image/webp;base64,${blur.toString('base64')})`}>
+    <Picture
+        src={src}
+        alt=""
+        formats={['avif']}
+        fallbackFormat="webp"
+        widths={widths.filter(w => w <= src.width)}
+        sizes={sizes}
+        quality={42}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+    />
+</div>
+
+<style is:global>
+    .infra {
+        position: relative;
+        overflow: hidden;
+        background: #000 var(--blur) center / cover;
+        filter: url(#infra);
+        /* What is dark in the photo lets the ribbon through */
+        mix-blend-mode: lighten;
+        pointer-events: none;
+    }
+
+    .infra.solid {
+        mix-blend-mode: normal;
+        mask: var(--mask);
+        mask-composite: intersect;
+    }
+
+    .infra img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: var(--focus, center);
+    }
+
+    .infra::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: var(--fade, linear-gradient(#0000, #0000)), var(--grain);
+    }
+</style>
