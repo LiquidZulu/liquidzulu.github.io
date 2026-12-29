@@ -31,6 +31,7 @@ uniform float uLength;
 uniform vec3 uStar;               // x, y, size
 uniform vec4 uFace;               // x, y, size, rotation
 uniform sampler2D uFaceMap;
+uniform sampler2D uPalette;
 uniform float uUnit;               // what the ribbon's width is measured against
 
 const vec3 VOID = vec3(.0235, .0196, .0392);
@@ -52,25 +53,8 @@ float noise(vec2 p) {
     );
 }
 
-// The spectrum, from the edge that dissolves (0) to the edge that cuts (1).
 vec3 spectrum(float t) {
-    const int N = 9;
-    vec3 c[N] = vec3[N](
-        VOID,
-        vec3(.36, .06, .13),
-        vec3(.976, .196, .247),
-        vec3(1., .40, .17),
-        vec3(1., .60, .06),
-        vec3(.949, .949, .235),
-        vec3(.29, .902, .624),
-        vec3(.05, .72, .82),
-        vec3(.06, .47, .90)
-    );
-    float s[N] = float[N](0., .15, .30, .42, .53, .65, .78, .90, 1.);
-    vec3 col = c[0];
-    for (int i = 1; i < N; i++)
-        col = mix(col, c[i], smoothstep(s[i - 1], s[i], t));
-    return col;
+    return texture(uPalette, vec2(t * 255. / 256. + .5 / 256., .5)).rgb;
 }
 
 // Where the light is cut off it runs through the whole spectrum again, backwards and in a hurry.
@@ -255,48 +239,80 @@ const spline = (knots: Knot[]): Point[] => {
     return points;
 };
 
-// For every point on the grid: how far across the ribbon it is, how far along, and what the ribbon is doing there.
+// For every point on the grid near the ribbon: how far across it is, how far along, and what the ribbon is doing there. Points it never gets close to are put infinitely far along, where nothing is drawn.
 const plot = (points: Point[], cols: number, rows: number) => {
     const field = new Float32Array(cols * rows * 4);
-    const segments = points.slice(1).map((b, i) => {
-        const a = points[i];
+    const nearest = new Float32Array(cols * rows).fill(Infinity);
+    for (let i = 0; i < field.length; i += 4) field[i + 1] = 1e4;
+
+    const grid = (v: number) => v / CELL + MARGIN;
+    for (let n = 1; n < points.length; n++) {
+        const a = points[n - 1];
+        const b = points[n];
         const dx = b.x - a.x;
         const dy = b.y - a.y;
-        return { a, b, dx, dy, length2: dx * dx + dy * dy || 1 };
-    });
-    for (let row = 0, i = 0; row < rows; row++) {
-        const y = (row - MARGIN) * CELL;
-        for (let col = 0; col < cols; col++, i += 4) {
-            const x = (col - MARGIN) * CELL;
-            let nearest = Infinity;
-            let found = segments[0];
-            let at = 0;
-            for (const segment of segments) {
-                const { a, dx, dy, length2 } = segment;
-                const px = x - a.x;
-                const py = y - a.y;
+        const length2 = dx * dx + dy * dy || 1;
+        const reach = Math.max(a.width, b.width) * 0.9 + CELL * 2;
+        const top = Math.max(0, Math.ceil(grid(Math.min(a.y, b.y) - reach)));
+        const bottom = Math.min(
+            rows - 1,
+            Math.floor(grid(Math.max(a.y, b.y) + reach))
+        );
+        const left = Math.max(0, Math.ceil(grid(Math.min(a.x, b.x) - reach)));
+        const right = Math.min(
+            cols - 1,
+            Math.floor(grid(Math.max(a.x, b.x) + reach))
+        );
+        for (let row = top; row <= bottom; row++) {
+            const py = (row - MARGIN) * CELL - a.y;
+            for (let col = left; col <= right; col++) {
+                const px = (col - MARGIN) * CELL - a.x;
                 let u = (px * dx + py * dy) / length2;
                 u = u < 0 ? 0 : u > 1 ? 1 : u;
                 const ex = px - u * dx;
                 const ey = py - u * dy;
                 const distance = ex * ex + ey * ey;
-                if (distance < nearest) {
-                    nearest = distance;
-                    found = segment;
-                    at = u;
-                }
+                const at = row * cols + col;
+                if (distance >= nearest[at]) continue;
+                nearest[at] = distance;
+                const side = dy * px - dx * py < 0 ? -1 : 1;
+                field[at * 4] =
+                    (side * Math.sqrt(distance)) / lerp(a.width, b.width, u) +
+                    0.55;
+                field[at * 4 + 1] = lerp(a.along, b.along, u) / 1000;
+                field[at * 4 + 2] = lerp(a.split, b.split, u);
+                field[at * 4 + 3] = lerp(a.dither, b.dither, u);
             }
-            const { a, b, dx, dy } = found;
-            const side = dy * (x - a.x) - dx * (y - a.y) < 0 ? -1 : 1;
-            const across =
-                (side * Math.sqrt(nearest)) / lerp(a.width, b.width, at) + 0.55;
-            field[i] = Math.max(-8, Math.min(8, across));
-            field[i + 1] = lerp(a.along, b.along, at) / 1000;
-            field[i + 2] = lerp(a.split, b.split, at);
-            field[i + 3] = lerp(a.dither, b.dither, at);
         }
     }
     return field;
+};
+
+// The spectrum, from the edge that dissolves to the edge that cuts.
+const PALETTE: [number, number, number, number][] = [
+    [0, 6, 5, 10],
+    [0.15, 92, 15, 33],
+    [0.3, 249, 50, 63],
+    [0.42, 255, 102, 43],
+    [0.53, 255, 153, 15],
+    [0.65, 242, 242, 60],
+    [0.78, 74, 230, 159],
+    [0.9, 13, 184, 209],
+    [1, 15, 120, 230],
+];
+
+const palette = () => {
+    const pixels = new Uint8Array(256 * 4).fill(255);
+    for (let i = 0, stop = 0; i < 256; i++) {
+        const t = i / 255;
+        while (t > PALETTE[stop + 1][0]) stop++;
+        const [a, b] = [PALETTE[stop], PALETTE[stop + 1]];
+        const u = (t - a[0]) / (b[0] - a[0]);
+        const ease = u * u * (3 - 2 * u);
+        for (let c = 0; c < 3; c++)
+            pixels[i * 4 + c] = lerp(a[c + 1], b[c + 1], ease);
+    }
+    return pixels;
 };
 
 const compile = (gl: WebGL2RenderingContext) => {
@@ -308,57 +324,60 @@ const compile = (gl: WebGL2RenderingContext) => {
         const shader = gl.createShader(type)!;
         gl.shaderSource(shader, source);
         gl.compileShader(shader);
-        if (
-            !gl.getShaderParameter(shader, gl.COMPILE_STATUS) &&
-            !gl.isContextLost()
-        )
-            throw new Error(gl.getShaderInfoLog(shader) ?? 'shader');
         gl.attachShader(program, shader);
     }
     gl.linkProgram(program);
     return program;
 };
 
-// The logo has hard edges, softening them makes the light bend rather than snap.
-const drawFace = (image: HTMLImageElement) => {
-    const size = 512;
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = size;
-    const ctx = canvas.getContext('2d')!;
-    ctx.filter = 'blur(5px)';
-    ctx.drawImage(image, size * 0.04, size * 0.04, size * 0.92, size * 0.92);
-    // the logo is black on transparent, the shader wants white on black
-    ctx.filter = 'none';
-    ctx.globalCompositeOperation = 'source-in';
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, size, size);
-    ctx.globalCompositeOperation = 'destination-over';
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, size, size);
-    return canvas;
+// Asking the GPU anything while it is still busy freezes the page until it answers. A fence can be checked without asking, so wait for that first.
+const compiled = async (gl: WebGL2RenderingContext, program: WebGLProgram) => {
+    const frame = () => new Promise(requestAnimationFrame);
+    const parallel = gl.getExtension('KHR_parallel_shader_compile');
+    const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    while (
+        fence &&
+        !gl.isContextLost() &&
+        gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED
+    )
+        await frame();
+    while (
+        parallel &&
+        !gl.isContextLost() &&
+        !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)
+    )
+        await frame();
+    if (gl.getProgramParameter(program, gl.LINK_STATUS)) return true;
+    if (!gl.isContextLost()) console.error(gl.getProgramInfoLog(program));
+    return false;
 };
+
+// Starting WebGL can hold up the browser for a few hundred ms, and what somebody came here for is the text, so that goes first.
+const painted = () =>
+    new Promise<void>(resolve => {
+        const observer = new PerformanceObserver(() => {
+            observer.disconnect();
+            resolve();
+        });
+        observer.observe({ type: 'paint', buffered: true });
+        setTimeout(resolve, 1500);
+    });
 
 export const startSpectrum = (
     canvas: HTMLCanvasElement,
     frame: HTMLElement,
-    faceUrl: string
+    face: HTMLImageElement
 ): (() => void) => {
     const page = frame.parentElement!;
-    const gl = canvas.getContext('webgl2', {
-        alpha: false,
-        antialias: false,
-        powerPreference: 'low-power',
-    });
-    if (!gl) {
-        frame.classList.add('fallback');
-        return () => {};
-    }
+    let gl: WebGL2RenderingContext;
 
     const still = matchMedia('(prefers-reduced-motion: reduce)');
     let uniforms: Record<string, WebGLUniformLocation | null> = {};
-    let face: HTMLCanvasElement | undefined;
 
     let raf = 0;
+    let ready = false;
+    let stopped = false;
     let dirty = true;
     let last = -Infinity;
     let clock = 0;
@@ -366,6 +385,7 @@ export const startSpectrum = (
     let width = 0;
     let height = 0;
     let scale = 1;
+    let length = 0;
 
     const texture = (unit: number) => {
         gl.activeTexture(gl.TEXTURE0 + unit);
@@ -379,19 +399,8 @@ export const startSpectrum = (
     const uploadFace = () => {
         const { TEXTURE_2D, RGBA, UNSIGNED_BYTE } = gl;
         gl.activeTexture(gl.TEXTURE0);
-        if (face) gl.texImage2D(TEXTURE_2D, 0, RGBA, RGBA, UNSIGNED_BYTE, face);
-        else
-            gl.texImage2D(
-                TEXTURE_2D,
-                0,
-                RGBA,
-                1,
-                1,
-                0,
-                RGBA,
-                UNSIGNED_BYTE,
-                new Uint8Array(4)
-            );
+        gl.texImage2D(TEXTURE_2D, 0, RGBA, RGBA, UNSIGNED_BYTE, face);
+        dirty = true;
     };
 
     const uploadPath = (knots: Knot[]) => {
@@ -410,11 +419,30 @@ export const startSpectrum = (
             gl.FLOAT,
             plot(points, cols, rows)
         );
-        gl.uniform1f(uniforms.uLength, points[points.length - 1].along);
+        length = points[points.length - 1].along;
+        gl.uniform1f(uniforms.uLength, length);
     };
 
-    const setup = () => {
+    const start = async () => {
+        await painted();
+        if (stopped) return;
+        const context = canvas.getContext('webgl2', {
+            alpha: false,
+            antialias: false,
+            powerPreference: 'low-power',
+        });
+        if (!context) {
+            frame.classList.add('fallback');
+            return;
+        }
+        gl = context;
+        await setup();
+    };
+
+    const setup = async () => {
+        ready = false;
         const program = compile(gl);
+        if (!(await compiled(gl, program)) || stopped) return;
         gl.useProgram(program);
         gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
         gl.bufferData(
@@ -436,14 +464,30 @@ export const startSpectrum = (
                 'uStar',
                 'uFace',
                 'uFaceMap',
+                'uPalette',
                 'uUnit',
             ].map(name => [name, gl.getUniformLocation(program, name)])
         );
-        texture(0);
-        texture(1);
+        for (const unit of [0, 1, 2]) texture(unit);
+        gl.texImage2D(
+            gl.TEXTURE_2D,
+            0,
+            gl.RGBA,
+            256,
+            1,
+            0,
+            gl.RGBA,
+            gl.UNSIGNED_BYTE,
+            palette()
+        );
         gl.uniform1i(uniforms.uFaceMap, 0);
         gl.uniform1i(uniforms.uPath, 1);
-        uploadFace();
+        gl.uniform1i(uniforms.uPalette, 2);
+        if (face.complete) uploadFace();
+        else face.addEventListener('load', uploadFace, { once: true });
+        ready = true;
+        layout();
+        raf = requestAnimationFrame(draw);
     };
 
     const declared = (el: Element, name: string) =>
@@ -471,6 +515,7 @@ export const startSpectrum = (
         });
 
     const layout = () => {
+        if (!ready) return;
         width = page.clientWidth;
         height = Math.min(
             Math.ceil((innerHeight + OVERSCAN * 2) / SNAP) * SNAP,
@@ -564,17 +609,7 @@ export const startSpectrum = (
         canvas.classList.add('ready');
     };
 
-    setup();
-    layout();
-    raf = requestAnimationFrame(draw);
-
-    const image = new Image();
-    image.onload = () => {
-        face = drawFace(image);
-        uploadFace();
-        dirty = true;
-    };
-    image.src = faceUrl;
+    start();
 
     const observer = new ResizeObserver(layout);
     observer.observe(page);
@@ -582,16 +617,13 @@ export const startSpectrum = (
         e.preventDefault();
         cancelAnimationFrame(raf);
     };
-    const restored = () => {
-        setup();
-        layout();
-        raf = requestAnimationFrame(draw);
-    };
+    const restored = () => setup();
     addEventListener('resize', layout);
     canvas.addEventListener('webglcontextlost', lost);
     canvas.addEventListener('webglcontextrestored', restored);
 
     return () => {
+        stopped = true;
         cancelAnimationFrame(raf);
         observer.disconnect();
         removeEventListener('resize', layout);

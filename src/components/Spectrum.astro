@@ -18,11 +18,16 @@ An element with `data-ribbon-star` is where the ribbon ends, a star is drawn beh
 
 `data-ribbon-sm` and `data-ribbon-face-sm` take over on narrow screens.
 */
+import { readFileSync } from 'node:fs';
+
+// The logo, softened so that the light bends around it rather than snapping. It is tiny, so it goes in the page and is there from the first frame.
+const face = readFileSync('./src/assets/face.webp', 'base64');
 ---
 
 <div class="spectrum" aria-hidden="true">
-    <spectrum-ribbon data-face="/logo.svg">
+    <spectrum-ribbon>
         <canvas></canvas>
+        <img src={`data:image/webp;base64,${face}`} alt="" hidden />
     </spectrum-ribbon>
 </div>
 
@@ -36,7 +41,7 @@ An element with `data-ribbon-star` is where the ribbon ends, a star is drawn beh
             this.stop = startSpectrum(
                 this.querySelector('canvas')!,
                 this.closest<HTMLElement>('.spectrum')!,
-                this.dataset.face!
+                this.querySelector('img')!
             );
         }
 
