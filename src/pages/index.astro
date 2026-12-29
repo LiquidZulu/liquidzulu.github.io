@@ -135,6 +135,17 @@ import Layout from '../layouts/Layout.astro';
     </main>
 </Layout>
 
+<!-- Browsers that can will have the courses open before you have finished clicking on them -->
+<script
+    is:inline
+    type="speculationrules"
+    set:html={JSON.stringify({
+        prerender: [
+            { where: { href_matches: '/courses*' }, eagerness: 'moderate' },
+        ],
+    })}
+/>
+
 <script>
     import { reveal } from '../scripts/reveal';
 
