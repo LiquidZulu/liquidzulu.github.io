@@ -1,106 +1,228 @@
 ---
-import '../css/global.css';
-import { getCollection } from 'astro:content';
+import Archivo from '../components/Archivo.astro';
+import ScrollArrow from '../components/ScrollArrow.astro';
+import Spectrum from '../components/Spectrum.astro';
+import Go from '../components/course/Go.astro';
+import Infra from '../components/course/Infra.astro';
+import Lead from '../components/course/Lead.astro';
+import Halt from '../components/spaceman/Halt.astro';
+import CourseLayout from '../layouts/CourseLayout.astro';
+import { courses, lessonsOf, type Course } from '../util/courses';
 import { readTimeMins, readTimeReadable } from '../util/readTime';
 
-export const getStaticPaths = () => {
-    const courseInfo = {
-        'libertarian-ethics': {
-            title: 'The Fundamentals of Libertarian Ethics',
-            subtitle:
-                'The single fastest route from novice to expert in Austrian legal theory.',
-            kofi: 'https://ko-fi.com/s/fb084707f5',
-        },
-    };
+export const getStaticPaths = () =>
+    Object.keys(courses).map(course => ({ params: { course } }));
 
-    return Object.keys(courseInfo).map(i => ({
-        params: { course: i },
-        props: Object.fromEntries(
-            Object.entries(courseInfo).filter(([k, v]) => k === i)
-        ),
-    }));
-};
-
-const { course } = Astro.params;
-const DATA = Astro.props;
-const slug = Object.keys(DATA)[0];
-const courseLessons = await getCollection(slug);
-
-// astro confuses the <= with the beginning of a JSX fragment
-let lessons = [];
-for (let i = 1; i <= courseLessons.length; i++) {
-    lessons.push(courseLessons.find(l => l.data.n == String(i)));
-}
-
-import Layout from '../layouts/Layout.astro';
-import { AstroCard, Navbar, Card, Footer, SkipToContent } from '../components';
-import { Debug } from 'astro/components';
+const course = Astro.params.course as Course;
+const { title, subtitle, kofi } = courses[course];
+const lessons = await lessonsOf(course);
 ---
 
-<Layout title={DATA[slug].title} slug={slug}>
-    <SkipToContent href="#1" />
-    <Navbar path={`courses/${slug}`} />
-    <div
-        class="footer-shadow absolute h-screen w-screen blur-sm brightness-[0.25] saturate-[0.7]"
-        style=`background-image: url(/images/thumb/${slug}.webp); background-repeat: no-repeat; background-size: cover; background-position: top`>
-    </div>
-    <div class="hero min-h-screen bg-transparent">
-        <div class="hero-overlay bg-opacity-60"></div>
-        <div class="hero-content text-center text-neutral-content">
-            <div class="max-w-lg">
-                <h1 class="mb-5 text-5xl font-bold">{DATA[slug].title}</h1>
-                <p class="mb-5">{DATA[slug].subtitle}</p>
-                <p class="mb-6 text-zinc-400">
-                    {
-                        readTimeReadable(
-                            readTimeMins,
-                            lessons.map(lesson => lesson.body).join('')
-                        )
-                    }
-                </p>
-                <a href="#1"
-                    ><button
-                        class="btn text-white border-none text-lg cubano bg-gradient-to-r from-orange-500 to-amber-500 hover:scale-105"
-                        >Get Started</button
-                    ></a
-                >
-            </div>
-        </div>
-    </div>
-    <div
-        class="w-[100vw] place-items-center grid animate-bounce text-7xl top-[90vh] absolute">
-        <a href="#1">👇</a>
-    </div>
-    <main id="1" class="gridlines text-slate-50 w-[100vw] min-h-[100vh] z-20">
-        <div class="grid place-items-center pt-[24vh] mb-[8vh]">
-            <AstroCard
-                title={DATA[slug].title}
-                body="Without support from people like you I cannot make these courses. So please, consider purchasing this course at whatever price you deem appropriate."
-                href={DATA[slug].kofi}
-            />
-        </div>
-        <div class="p-[5vw] grid w-[100vw]">
-            <ul
-                class="flex flex-row justify-center flex-wrap gap-6 lg:gap-8 w-[90vw] mb-32">
+<CourseLayout title={title} slug={course} path={`courses/${course}`} skip="#1">
+    <main>
+        <Spectrum />
+        <header>
+            <Lead
+                slug={course}
+                title={title}
+                time={readTimeReadable(
+                    readTimeMins,
+                    lessons.map(lesson => lesson.body).join('')
+                )}
+                ribbon="1.24 .42 .2 0 0, .7 .8 .19 0 0, .2 1 .18 0 0, -.2 1.2 .17 0 .5"
+                ribbonSm="1.4 .4 .42 0 0, .5 .84 .4 0 0, -.4 1.05 .36 0 .5">
+                {subtitle}
+                <a slot="then" class="button begin" href="#1">Get Started</a>
+                <ScrollArrow slot="after" href="#1" />
+            </Lead>
+        </header>
+        <Archivo />
+
+        <div id="1">
+            <a
+                class="halt"
+                href={kofi}
+                data-ribbon="-.1 .5 .16 0 1, .1 1 .12 .5 1"
+                data-ribbon-sm="-.35 .2 .34 0 1, -.3 .8 .3 .4 1">
+                <Halt />
+                <div>
+                    <h2 class="emphasis reveal">HALT!</h2>
+                    <p class="reveal">
+                        Without support from people like you I cannot make these
+                        courses. So please, consider purchasing this course at
+                        whatever price you deem appropriate.
+                    </p>
+                    <p class="button reveal">
+                        Buy <span class="italic">{title}</span> today!
+                        <span>&rarr;</span>
+                    </p>
+                </div>
+            </a>
+
+            <ul>
                 {
-                    lessons.map(i => (
-                        <li class="text-sm">
-                            <Card
-                                title={i.data.title}
-                                href={`/${i.slug}`}
-                                available="true"
-                                img={`thumb/${i.slug}.webp`}
-                                button="go to lesson"
-                                uniform={true}
-                                footer={readTimeReadable(readTimeMins, i.body)}>
-                                {i.data.description}
-                            </Card>
+                    lessons.map(({ slug, body, data }, i) => (
+                        <li
+                            data-ribbon={
+                                i % 2 ? '.24 .5 .1 1 0' : '.76 .5 .1 1 0'
+                            }
+                            data-ribbon-sm={
+                                i % 2
+                                    ? '1.3 -.2 .2 1 0, -.3 0 .2 1 0'
+                                    : '-.3 -.2 .2 1 0, 1.3 0 .2 1 0'
+                            }>
+                            <a
+                                class="lesson"
+                                rel="prefetch-intent"
+                                href={`/${slug}`}>
+                                <Infra
+                                    class="solid"
+                                    slug={slug}
+                                    sizes="(min-width: 1024px) 56vw, 100vw"
+                                />
+                                <div>
+                                    <h2>{data.title}</h2>
+                                    <p>{data.description}</p>
+                                    <p class="time">
+                                        {readTimeReadable(readTimeMins, body)}
+                                    </p>
+                                    <Go quiet />
+                                </div>
+                            </a>
                         </li>
                     ))
                 }
             </ul>
         </div>
-
-        <Footer />
     </main>
-</Layout>
+</CourseLayout>
+
+<style>
+    main {
+        position: relative;
+        overflow: clip;
+    }
+
+    .begin {
+        margin-top: 2rem;
+        padding: 1.1rem 1.5rem;
+        font-size: 1.15rem;
+    }
+
+    .halt {
+        display: grid;
+        gap: 2.5rem;
+        align-items: center;
+        padding: 26vh var(--gutter) 22vh;
+    }
+
+    .halt :global(.spaceman) {
+        width: min(74vw, 20rem);
+        margin-inline: auto;
+    }
+
+    .halt h2 {
+        width: fit-content;
+        font-size: clamp(4.4rem, 11vw, 13rem);
+        letter-spacing: -0.04em;
+        line-height: 0.9;
+    }
+
+    .halt p:not(.button) {
+        max-width: 27em;
+        margin-top: 1.75rem;
+        font-size: clamp(1.2rem, 1.6vw, 1.9rem);
+        line-height: 1.5;
+        text-wrap: pretty;
+    }
+
+    .halt .button {
+        margin-top: 2.25rem;
+        padding: 1.1rem 1.5rem;
+        font-size: clamp(1.05rem, 1.25vw, 1.5rem);
+        line-height: 1.15;
+    }
+
+    .halt:hover .button {
+        background: var(--light);
+    }
+
+    .lesson {
+        position: relative;
+        display: block;
+        padding-bottom: 30vh;
+    }
+
+    .lesson :global(.infra) {
+        --fade: linear-gradient(#000, #0000 25% 65%, #000);
+        --mask: linear-gradient(#0000, #000 12%);
+        height: 78vw;
+    }
+
+    .lesson div:last-child {
+        position: relative;
+        padding-inline: var(--gutter);
+    }
+
+    .lesson h2 {
+        font-size: clamp(2.3rem, 3.9vw, 5rem);
+        font-weight: 600;
+        letter-spacing: -0.045em;
+        line-height: 0.96;
+        text-wrap: balance;
+    }
+
+    .lesson h2 + p {
+        max-width: 32em;
+        margin-top: 1.4rem;
+        font-size: clamp(1.1rem, 1.2vw, 1.6rem);
+        line-height: 1.5;
+        text-wrap: pretty;
+    }
+
+    @media (min-width: 1024px) {
+        .halt {
+            grid-template-columns: 26vw auto;
+            gap: 5vw;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .halt :global(.spaceman) {
+            width: 100%;
+        }
+
+        .lesson {
+            display: grid;
+            align-items: center;
+            min-height: max(82vh, 34vw);
+            padding: 0;
+        }
+
+        .lesson :global(.infra) {
+            --edges: linear-gradient(#0000 1%, #000 16% 84%, #0000 99%);
+            --fade: linear-gradient(90deg, #000 2%, #0000 45%),
+                linear-gradient(#000 1%, #0000 26% 74%, #000 99%);
+            --mask: linear-gradient(90deg, #0000 2%, #000 24%), var(--edges);
+            position: absolute;
+            inset: 0 0 0 auto;
+            width: 57vw;
+            height: 100%;
+        }
+
+        .lesson div:last-child {
+            width: 47vw;
+        }
+
+        li:nth-child(even) .lesson :global(.infra) {
+            --fade: linear-gradient(-90deg, #000 2%, #0000 45%),
+                linear-gradient(#000 1%, #0000 26% 74%, #000 99%);
+            --mask: linear-gradient(-90deg, #0000 2%, #000 24%), var(--edges);
+            inset: 0 auto 0 0;
+        }
+
+        li:nth-child(even) .lesson div:last-child {
+            margin-left: auto;
+        }
+    }
+</style>
