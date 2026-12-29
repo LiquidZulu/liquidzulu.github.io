@@ -1,5 +1,5 @@
-import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { build } from 'esbuild';
 import postcss from 'postcss';
 
@@ -65,6 +65,17 @@ const prune = (css, names) => {
     });
     return root.toString();
 };
+
+// GitHub Pages sends everybody who goes to /courses on to /courses/. That takes another round trip, and Firefox forgets what it has downloaded already if it got there like that.
+const straightThere = (html, page, root) =>
+    html.replace(
+        /(<a\s(?:[^>]*\s)?href=")(\.?\/[^"#?]*[^"#?/])(?=["#?])/g,
+        (link, before, to) => {
+            const from = to.startsWith('.') ? dirname(page) : '';
+            const there = join(root, from, decodeURI(to), 'index.html');
+            return existsSync(there) ? `${before}${to}/` : link;
+        }
+    );
 
 // Puts everything that the pages in the spectral theme need in order to be seen in the page itself, so that somebody arriving for the first time does not have to wait for another round trip. Styles that are for other pages are left out.
 export const selfContained = () => ({
@@ -142,7 +153,7 @@ const later=()=>{${astros}};document.readyState==="complete"?later():addEventLis
                     () =>
                         `<script type="module">${code.replaceAll('</script', '<\\/script')}</script></body>`
                 );
-                writeFileSync(path, html);
+                writeFileSync(path, straightThere(html, page, dir.pathname));
                 logger.info(
                     `${page} has ${(pruned.length / 1024).toFixed(1)} of ${(css.length / 1024).toFixed(1)}KB of styles and ${((ours.length + astros.length) / 1024).toFixed(1)}KB of scripts in it`
                 );
