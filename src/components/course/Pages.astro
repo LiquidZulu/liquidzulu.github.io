@@ -1,0 +1,49 @@
+---
+// To the previous and the next lesson, and to all of them. After the last one it starts over.
+const { course, lessons, n, into = '' } = Astro.props;
+const at = (i: number) =>
+    `/${lessons[(i + lessons.length) % lessons.length].slug}${into}`;
+---
+
+<div class="pages">
+    <a href={at(n - 1)} data-key="ArrowLeft" aria-label="previous lesson">«</a>
+    <a href={`/${course}`}>Lesson {n + 1}</a>
+    <a href={at(n + 1)} data-key="ArrowRight" aria-label="next lesson">»</a>
+</div>
+
+<script>
+    addEventListener('keydown', e => {
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        document
+            .querySelector<HTMLAnchorElement>(`[data-key="${e.key}"]`)
+            ?.click();
+    });
+</script>
+
+<style>
+    .pages {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 2px;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    a {
+        padding: 0.7rem 1.1rem;
+        background: #221e26;
+        transition:
+            background-color 0.2s,
+            color 0.2s;
+    }
+
+    /* Not worth getting all of Archivo for */
+    [data-key] {
+        font-family: Arial, sans-serif;
+    }
+
+    a:is(:hover, :focus-visible) {
+        background: var(--yellow);
+        color: var(--void);
+    }
+</style>

@@ -22,12 +22,16 @@ import {
     wikilinksToMdLinks,
 } from './src/util/wikilinks';
 import { getSlug } from './src/util/getSlug';
+import { lessonMarkdown } from './src/util/lessonMarkdown';
 import mdx from '@astrojs/mdx';
 const files = await readdir('./src/content/brain');
 const filesProc = files
     .filter(file => !file.startsWith('.'))
     .map(file => getSlug(file.split('.')[0]));
 const isObsidian = file => file.path.match(/content\/brain/g) !== null; // | check_for_some_other_vault
+// Everything that has its own way of doing things. What is left is courses.
+const isLesson = file =>
+    !/content\/(brain|mcas|scripts|testimonials)\//.test(file.path);
 
 // https://astro.build/config
 export default defineConfig({
@@ -73,6 +77,7 @@ export default defineConfig({
         rehypePlugins: [
             () => (ast, file) => {
                 visit(ast, 'element', paragraphLinks);
+                if (isLesson(file)) return lessonMarkdown()(ast, file);
             },
         ],
     },
