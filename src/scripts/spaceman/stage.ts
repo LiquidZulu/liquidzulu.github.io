@@ -67,3 +67,19 @@ if (!still.matches)
         });
         observer.observe(el);
     }
+
+// The first time that the GPU has to draw one of these takes it a few frames, which is noticeable in the middle of scrolling. So have it do that beforehand, while nothing much is happening, where it cannot be seen.
+const rehearse = async (el: HTMLElement) => {
+    const { top } = el.getBoundingClientRect();
+    if (top < innerHeight) return;
+    el.style.translate = `0 ${-top}px`;
+    el.style.opacity = '0.004';
+    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+    el.style.translate = el.style.opacity = '';
+};
+
+setTimeout(async () => {
+    if (scrollY > 0) return;
+    for (const el of document.querySelectorAll<HTMLElement>('[data-act]'))
+        await rehearse(el);
+}, 2500);
