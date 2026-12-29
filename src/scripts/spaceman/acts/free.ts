@@ -103,7 +103,9 @@ export const free: Act = {
             84 + (other[1] - 20 - 84) * flight - 330 * flight * (1 - flight),
         ];
         const [gone] = keys(t, [9.8, 1], [10.4, 0]);
-        const drops = Math.max(t - 2.9, 0);
+        // Once it is in his hands there is a new one on the shelf, waiting for the next time around
+        const RESTOCKS = 8;
+        const drops = t < RESTOCKS ? Math.max(t - 2.9, 0) : 0;
         return {
             him: say`translate(${x} ${6 + bob})rotate(${lean})`,
             head: say`translate(0 ${wobble(t, BONK, 3, 5) * 6})rotate(${turn} 0 -20)`,
@@ -119,7 +121,7 @@ export const free: Act = {
             ...limb(
                 'right-leg',
                 [16, 56],
-                [22 + wave(t, 4.4) * 5, 110],
+                [22 + wave(t, 11 / 3) * 5, 110],
                 -1,
                 58
             ),
@@ -136,7 +138,7 @@ export const free: Act = {
                 12 + drops ** 2 * 240,
                 84
             )})rotate(${Math.min(drops * 60, 0) + (drops > 0.54 ? 6 : 0)})`,
-            'falling-seen': t < 6.2 ? 1 : t > 10.4 ? ease((t - 10.4) / 0.5) : 0,
+            'falling-seen': t < 6.2 ? 1 : ease((t - 10.2) / 0.6),
             flying: say`translate(${up[0]} ${up[1]})rotate(${
                 6 - flight * 366
             })`,
