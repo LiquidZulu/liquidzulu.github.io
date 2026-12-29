@@ -1,0 +1,116 @@
+---
+import Act from './Act.astro';
+import Helmet from './Helmet.astro';
+import Limb from './Limb.astro';
+import { free } from '../../scripts/spaceman/acts';
+
+const pose = free.pose(free.still, Infinity);
+
+const shelves = [
+    ['red', 'yellow', 'light', 'green', 'orange'],
+    ['green', 'orange', 'blue', 'red', 'yellow'],
+];
+---
+
+<Act name="free" viewBox="-200 -200 400 340">
+    <g data-part="machine" transform={pose.machine}>
+        <path stroke-width="16" stroke="var(--grey)" d="M66 130V136M158 130V136"
+        ></path>
+        <rect
+            x="40"
+            y="-140"
+            width="146"
+            height="270"
+            rx="18"
+            fill="var(--blue)"></rect>
+        {
+            [0, 1, 2, 3, 4].map(i => (
+                <circle
+                    data-part={i % 2 ? 'light-a' : 'light-b'}
+                    cx={65 + i * 24}
+                    cy="-118"
+                    r="7"
+                    fill={i % 2 ? 'var(--yellow)' : 'var(--light)'}
+                    stroke-width="4"
+                />
+            ))
+        }
+        <rect x="84" y="-98" width="88" height="138" rx="8" fill="var(--void)"
+        ></rect>
+        {
+            shelves.map((books, row) => (
+                <g transform={`translate(88 ${-54 + row * 44})`}>
+                    {books.map((colour, i) => (
+                        <rect
+                            x={2 + i * 15.6}
+                            y={-34 + ((i * 7 + row * 5) % 9)}
+                            width="15"
+                            height={34 - ((i * 7 + row * 5) % 9)}
+                            rx="2"
+                            fill={`var(--${colour})`}
+                            stroke-width="3"
+                        />
+                    ))}
+                    <path stroke="var(--grey)" stroke-width="4" d="M0 2H80" />
+                </g>
+            ))
+        }
+        <rect x="84" y="58" width="88" height="50" rx="8" fill="var(--void)"
+        ></rect>
+        <g data-part="falling" transform={pose.falling}>
+            <g data-part="falling-seen" opacity={pose['falling-seen']}>
+                <rect
+                    x="-26"
+                    y="-18"
+                    width="52"
+                    height="36"
+                    rx="4"
+                    fill="var(--red)"></rect>
+                <path d="M-15-18V18m-6 0V-18" stroke-width="3"></path>
+            </g>
+        </g>
+        <path
+            stroke="var(--blue)"
+            stroke-width="13"
+            stroke-linecap="butt"
+            d="M80 49H176"></path>
+        <path stroke-width="4" d="M88 41H168M88 57H168"></path>
+        <rect x="51" y="-42" width="22" height="46" rx="8" fill="var(--grey)"
+        ></rect>
+        <path stroke-width="6" d="M62-28V-8"></path>
+        <circle cx="62" cy="26" r="7" fill="var(--red)" stroke-width="4"
+        ></circle>
+        <circle cx="62" cy="48" r="7" fill="var(--yellow)" stroke-width="4"
+        ></circle>
+    </g>
+
+    <g data-part="flying-seen" opacity={pose['flying-seen']}>
+        <g data-part="flying" transform={pose.flying}>
+            <rect
+                x="-26"
+                y="-18"
+                width="52"
+                height="36"
+                rx="4"
+                fill="var(--red)"></rect>
+            <path d="M-15-18V18m-6 0V-18" stroke-width="3"></path>
+        </g>
+    </g>
+    <g data-part="him" transform={pose.him}>
+        <Limb name="left-leg" pose={pose} wears="boot" />
+        <Limb name="right-leg" pose={pose} wears="boot" />
+        <rect fill="var(--grey)" x="-49" y="-36" width="98" height="82" rx="20"
+        ></rect>
+        <rect fill="var(--light)" x="-34" y="-26" width="68" height="96" rx="30"
+        ></rect>
+        <Helmet transform={pose.head} />
+        <Limb name="left" pose={pose} />
+        <Limb name="right" pose={pose} />
+    </g>
+    <g data-part="coin" transform={pose.coin}>
+        <g data-part="coin-seen" opacity={pose['coin-seen']}>
+            <circle r="16" fill="var(--yellow)"></circle>
+            <circle r="8.5" stroke-width="3"></circle>
+        </g>
+    </g>
+</Act>

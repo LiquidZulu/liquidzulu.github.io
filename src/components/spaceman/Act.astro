@@ -1,0 +1,65 @@
+---
+/*
+Somewhere for the spaceman to do something. `name` is what he does, from src/scripts/spaceman/acts. The drawing goes in the slot, and any part of it that moves says which part it is with `data-part`.
+*/
+import * as acts from '../../scripts/spaceman/acts';
+
+interface Props {
+    name: keyof typeof acts;
+    viewBox: string;
+    class?: string;
+}
+const { name, viewBox, class: className } = Astro.props;
+---
+
+<div
+    class:list={['spaceman', name, className]}
+    data-act={name}
+    aria-hidden="true">
+    <svg viewBox={viewBox}><slot /></svg>
+</div>
+
+<script>
+    import '../../scripts/spaceman/stage';
+</script>
+
+<style is:global>
+    .spaceman {
+        --peach: #ffa894;
+        --grey: #8f8a99;
+        --paper: #ffd79c;
+        pointer-events: none;
+    }
+
+    .spaceman svg {
+        display: block;
+        width: 100%;
+        overflow: visible;
+        /* So that moving him does not mean drawing what is around him again */
+        will-change: transform;
+        fill: none;
+        stroke: var(--void);
+        stroke-width: 5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    .spaceman .limb path {
+        stroke-width: 27;
+    }
+
+    .spaceman .limb .sleeve {
+        stroke: var(--light);
+        stroke-width: 19;
+    }
+
+    .spaceman .limb .glove {
+        stroke: var(--yellow);
+        stroke-width: 20;
+    }
+
+    .spaceman .limb .boot {
+        stroke: var(--orange);
+        stroke-width: 20;
+    }
+</style>

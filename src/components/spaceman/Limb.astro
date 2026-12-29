@@ -1,0 +1,12 @@
+---
+// An arm or a leg, see `limb` in rig.ts. `wears` is what is on the end of it.
+const { name, pose, wears = 'glove' } = Astro.props;
+const end = `${name}-end`;
+---
+
+<g class="limb">
+    <path data-part={end} d={pose[end]}></path>
+    <path data-part={name} d={pose[name]}></path>
+    <path class="sleeve" data-part={name} d={pose[name]}></path>
+    <path class={wears} data-part={end} d={pose[end]}></path>
+</g>

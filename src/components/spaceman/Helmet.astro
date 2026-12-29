@@ -1,0 +1,31 @@
+---
+// His head is at 0 -54, on a body that has its shoulders at -30 -2 and 30 -2. The ribbon is reflected in the visor.
+const { transform } = Astro.props;
+const stripes = [
+    ['--red', 'M-35-41Q4-43 33-81'],
+    ['--orange', 'M-35-36Q7-38 36-77'],
+    ['--yellow', 'M-33-31Q10-33 38-72'],
+    ['--green', 'M-29-26Q13-28 40-66'],
+    ['--blue', 'M-24-21Q16-23 40-60'],
+];
+---
+
+<g data-part="head" transform={transform}>
+    <path stroke="var(--grey)" stroke-width="4" d="M30-88 40-104"></path>
+    <circle fill="var(--orange)" stroke="none" cx="41" cy="-106" r="5"></circle>
+    <rect fill="var(--grey)" x="-53" y="-66" width="106" height="30" rx="11"
+    ></rect>
+    <path fill="var(--void)" d="M-32-72H32V-26H-32Z"></path>
+    {
+        stripes.map(([colour, d]) => (
+            <path stroke={`var(${colour})`} stroke-width="6" d={d} />
+        ))
+    }
+    <path
+        fill="var(--light)"
+        fill-rule="evenodd"
+        d="M-45-54a45 45 0 0 1 90 0a45 45 0 0 1-90 0M-9-72a23 23 0 0 0 0 46H9a23 23 0 0 0 0-46Z"
+    ></path>
+    <path stroke="var(--light)" stroke-width="4" d="M-23-54Q-21-63-12-65"
+    ></path>
+</g>

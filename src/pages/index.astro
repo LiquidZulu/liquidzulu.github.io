@@ -8,7 +8,9 @@ import SkipToContent from '../components/SkipToContent.astro';
 import MainTestimonials from '../components/MainTestimonials.astro';
 import Spectrum from '../components/Spectrum.astro';
 import ScrollArrow from '../components/ScrollArrow.astro';
-import Spaceman from '../components/Spaceman.astro';
+import Options from '../components/spaceman/Options.astro';
+import Distilled from '../components/spaceman/Distilled.astro';
+import Free from '../components/spaceman/Free.astro';
 import ArchivoNow from '../components/ArchivoNow.astro';
 import Layout from '../layouts/Layout.astro';
 ---
@@ -50,7 +52,6 @@ import Layout from '../layouts/Layout.astro';
                 class="left"
                 data-ribbon=".83 .5 .2 0 1"
                 data-ribbon-sm="1.25 .2 .32 0 1, 1.25 .8 .32 .5 1">
-                <Spaceman />
                 <h2 class="reveal">Theres a problem...</h2>
                 <p class="reveal">
                     Philosophy is <span class="emphasis italic">big</span>.
@@ -58,11 +59,12 @@ import Layout from '../layouts/Layout.astro';
                     could take years, if you even know where to look in the
                     first place.
                 </p>
+                <Options />
             </section>
 
             <section
                 class="right"
-                data-ribbon=".17 .5 .26 1 .3"
+                data-ribbon=".155 .5 .26 1 .3"
                 data-ribbon-sm="-.25 .2 .34 1 0, -.25 .82 .34 1 0">
                 <h2 class="reveal">Theres a solution!</h2>
                 <p class="reveal">
@@ -82,6 +84,7 @@ import Layout from '../layouts/Layout.astro';
                     a course unless it is better than any alternative that I am aware
                     of.
                 </p>
+                <Distilled />
             </section>
 
             <section
@@ -104,6 +107,7 @@ import Layout from '../layouts/Layout.astro';
                     content is worth, and you can verify that I am not swindling
                     in terms of providing shoddy information.
                 </p>
+                <Free />
             </section>
 
             <section
@@ -200,7 +204,7 @@ import Layout from '../layouts/Layout.astro';
 
     section h2 {
         max-width: 9em;
-        font-size: clamp(2.9rem, 6.2vw, 7rem);
+        font-size: clamp(2.9rem, 5.7vw, 6.5rem);
         font-weight: 600;
         letter-spacing: -0.045em;
         line-height: 0.94;
@@ -212,6 +216,12 @@ import Layout from '../layouts/Layout.astro';
         font-size: clamp(1.2rem, 1.6vw, 1.7rem);
         line-height: 1.5;
         text-wrap: pretty;
+    }
+
+    /* He sits in the bend that the ribbon makes around the text */
+    section > :global(.spaceman) {
+        width: min(80vw, 22rem);
+        align-self: center;
     }
 
     .centre {
@@ -276,13 +286,30 @@ import Layout from '../layouts/Layout.astro';
             scroll-margin-top: -34vh;
         }
 
-        section h2,
-        section p {
+        section h2 {
             width: 52vw;
+        }
+
+        section p {
+            width: 44vw;
         }
 
         .right {
             padding-left: 46vw;
+        }
+
+        section > :global(.spaceman) {
+            position: absolute;
+            inset-block: 0;
+            right: 26.5vw;
+            width: min(20.5vw, 34rem);
+            height: fit-content;
+            margin-block: auto;
+        }
+
+        .right > :global(.spaceman) {
+            right: 55vw;
+            width: min(18.5vw, 34rem);
         }
 
         .centre h2,
@@ -294,6 +321,10 @@ import Layout from '../layouts/Layout.astro';
     @media (max-width: 1023px) {
         section {
             padding-block: 18vh;
+        }
+
+        #\31 > :first-child {
+            padding-top: 23vh;
         }
 
         .start {
