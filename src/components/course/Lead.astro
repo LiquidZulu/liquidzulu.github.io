@@ -1,0 +1,176 @@
+---
+/*
+How a course, a lesson, or a script opens: what it is called, what it is about, and its photo. `ribbon` is where the ribbon goes behind it, see Spectrum.astro. Without one the photo gets that room too, and `infra` is for the photo of a course, see Photo.astro. With `whole` nothing of the photo is cut off, for the ones that have words in them.
+*/
+import Photo from './Photo.astro';
+
+const {
+    title,
+    slug,
+    time,
+    ribbon,
+    ribbonSm,
+    infra,
+    whole,
+    heading: Heading = 'h1',
+    lazy,
+    class: className,
+} = Astro.props;
+
+// As big as it goes without breaking a word, or taking up the whole screen
+const longest = Math.max(...title.split(/[\s-]/).map(w => w.length));
+const size = title.length > 45 ? 4.7 : title.length > 26 ? 5.3 : 7.4;
+---
+
+<div
+    class:list={['lead', { plain: !ribbon, whole }, className]}
+    style={`--fit:${longest * 0.56};--size:${size}`}
+    data-ribbon={ribbon}
+    data-ribbon-sm={ribbonSm}>
+    <slot name="behind" />
+    <Photo
+        slug={slug}
+        infra={infra}
+        eager={!lazy}
+        sizes="(min-width: 1024px) 60vw, 100vw"
+        widths={[640, 960, 1280, 1600]}
+    />
+    <div class="words">
+        <Heading>{title}</Heading>
+        <div class="about"><slot /></div>
+        <p class="time">{time}</p>
+        <slot name="then" />
+    </div>
+    <slot name="after" />
+</div>
+
+<style>
+    .lead {
+        position: relative;
+        display: grid;
+        align-content: start;
+        min-height: 100svh;
+        padding: 36svh var(--gutter) 30svh;
+    }
+
+    .lead > :global(.photo) {
+        --fade: linear-gradient(0deg, #000 3%, #0000 70%),
+            linear-gradient(#000b, #0000 30%);
+        --mask: linear-gradient(0deg, #0000 2%, #000 65%),
+            linear-gradient(#0005, #000 30%);
+        position: absolute;
+        inset: 0 0 auto;
+        z-index: -1;
+        height: 52svh;
+    }
+
+    .lead.whole {
+        padding-top: calc(4.5rem + 56.25vw);
+    }
+
+    .whole > :global(.photo) {
+        --mask: linear-gradient(90deg, #0000, #000 5% 95%, #0000),
+            linear-gradient(#0000, #000 7% 93%, #0000);
+        inset: 3.5rem auto auto 50%;
+        height: 56.25vw;
+        aspect-ratio: var(--ratio);
+        translate: -50% 0;
+    }
+
+    .lead :is(h1, h2) {
+        font-size: min(
+            15vw,
+            calc((100vw - 2 * var(--gutter)) / var(--fit)),
+            4.6rem
+        );
+        font-weight: 600;
+        letter-spacing: -0.045em;
+        line-height: 0.92;
+    }
+
+    .lead > :global(.scroll-arrow) {
+        --size: clamp(6.5rem, 8.5vw, 12rem);
+        height: var(--size);
+        margin: 1.5rem auto 0;
+    }
+
+    .lead:has(> :global(.scroll-arrow)) {
+        padding-bottom: 2svh;
+    }
+
+    .about {
+        max-width: 32em;
+        margin-top: 1.75rem;
+        font-size: clamp(1.1rem, 1.25vw, 2rem);
+        line-height: 1.5;
+        text-wrap: pretty;
+    }
+
+    @media (min-width: 1024px) {
+        .lead {
+            align-content: center;
+            min-height: max(100svh, 40rem);
+            padding-block: 6rem 26svh !important;
+        }
+
+        .lead > :global(.scroll-arrow) {
+            position: absolute;
+            top: calc(97svh - var(--size));
+            left: 50%;
+            margin: 0;
+            translate: -50% 0;
+        }
+
+        .plain {
+            padding-block: 6rem 12svh !important;
+        }
+
+        .lead > :global(.photo) {
+            --fade: linear-gradient(90deg, #000 3%, #0000 48%),
+                linear-gradient(0deg, #000 6%, #0000 52%),
+                linear-gradient(#0008, #0000 22%);
+            --mask: linear-gradient(90deg, #0000 3%, #000 55%),
+                linear-gradient(0deg, #0000 2%, #000 38%),
+                linear-gradient(#0007, #000 22%);
+            inset: 0 0 auto auto;
+            width: 62vw;
+            height: 84svh;
+        }
+
+        .plain > :global(.photo) {
+            height: 100%;
+        }
+
+        .lead.whole {
+            padding-top: 6rem;
+        }
+
+        .whole > :global(.photo) {
+            --mask: linear-gradient(90deg, #0000, #000 5% 95%, #0000),
+                linear-gradient(#0000, #000 7% 93%, #0000);
+            inset: 50% calc(var(--gutter) * 0.4) auto auto;
+            width: min(51vw, 66svh * var(--ratio));
+            height: auto;
+            aspect-ratio: var(--ratio);
+            translate: 0 -54%;
+        }
+
+        .whole :is(h1, h2),
+        .whole .about {
+            max-width: 40vw;
+        }
+
+        .lead :is(h1, h2) {
+            width: 50vw;
+            font-size: min(
+                calc(var(--size) * 1vw),
+                calc(var(--size) * 1.9svh),
+                calc(50vw / var(--fit))
+            );
+        }
+
+        .about {
+            max-width: min(30em, 40vw);
+        }
+    }
+</style>

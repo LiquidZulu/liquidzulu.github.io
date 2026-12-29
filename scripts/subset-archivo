@@ -1,0 +1,41 @@
+#!/usr/bin/env nix-shell
+#!nix-shell -i python3 -p "python3.withPackages (p: [ p.fonttools p.brotli ])"
+# Cuts Archivo down to the characters and weights that src/css/archivo.css and src/components/Archivo.astro declare. Run it from the root of the repo after updating the font. Changing what the site says does not need it: this is everything that can be typed on an English keyboard, and the browser gets anything else from the full font by itself.
+from fontTools import subset
+from fontTools.ttLib import TTFont
+from fontTools.varLib import instancer
+
+SOURCE = 'node_modules/@fontsource-variable/archivo/files/archivo-{}-wdth-{}.woff2'
+CHARACTERS = 'U+0020-007E,U+00A0,U+00A9,U+00B7,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2022,U+2026'
+
+# Names in the footnotes, mostly
+ACCENTS = 'U+00C0-00D6,U+00D8-00F6,U+00F8-00FF'
+MORE_ACCENTS = 'U+0100-017F'
+
+# Degrees, trademarks, arrows, and so on
+SIGNS = 'U+00A1-00A8,U+00AA-00B6,U+00B8-00BF,U+00D7,U+00F7,U+2009,U+2032,U+2033,U+2044,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215'
+MORE_SIGNS = 'U+2021,U+2030,U+2190,U+2192,U+2194,U+2195,U+221E,U+2248,U+2260'
+
+for name, source, style, weight, width, characters in [
+    ('archivo', 'latin', 'normal', (400, 700), 100, CHARACTERS),
+    ('archivo-wide', 'latin', 'normal', 900, 125, CHARACTERS),
+    ('archivo-italic', 'latin', 'italic', (400, 600), 100, CHARACTERS),
+    ('archivo-wide-italic', 'latin', 'italic', 900, 125, CHARACTERS),
+    ('archivo-accents', 'latin', 'normal', (400, 700), 100, ACCENTS),
+    ('archivo-more-accents', 'latin-ext', 'normal', (400, 700), 100, MORE_ACCENTS),
+    ('archivo-italic-accents', 'latin', 'italic', (400, 600), 100, ACCENTS),
+    ('archivo-signs', 'latin', 'normal', (400, 700), 100, SIGNS),
+    ('archivo-more-signs', 'extra', 'normal', (400, 700), 100, MORE_SIGNS),
+]:
+    font = TTFont(SOURCE.format(source, style))
+    options = subset.Options()
+    options.layout_features = ['kern', 'liga', 'calt', 'ccmp', 'locl', 'mark']
+    options.hinting = False
+    options.name_IDs = [0, 13, 14]
+    options.notdef_outline = True
+    subsetter = subset.Subsetter(options)
+    subsetter.populate(unicodes=subset.parse_unicodes(characters))
+    subsetter.subset(font)
+    font = instancer.instantiateVariableFont(font, {'wght': weight, 'wdth': width}, optimize=True)
+    font.flavor = 'woff2'
+    font.save(f'src/assets/fonts/{name}.woff2')

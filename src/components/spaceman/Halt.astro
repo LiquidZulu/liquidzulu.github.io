@@ -1,0 +1,54 @@
+---
+import Act from './Act.astro';
+import Helmet from './Helmet.astro';
+import Limb from './Limb.astro';
+import { halt } from '../../scripts/spaceman/acts';
+
+const pose = halt.pose(halt.still, Infinity);
+
+// From the wrist up
+const fingers = ['M-15-26-20-51', 'M-5-29-7-61', 'M6-29 7-60', 'M16-25 20-51'];
+const hand = [...fingers, 'M14-12 32-26'];
+---
+
+<Act name="halt" viewBox="-145 -128 280 262">
+    <g data-part="him" transform={pose.him}>
+        <Limb name="left-leg" pose={pose} wears="boot" />
+        <Limb name="right-leg" pose={pose} wears="boot" />
+        <rect fill="var(--grey)" x="-49" y="-36" width="98" height="82" rx="20"
+        ></rect>
+        <rect fill="var(--light)" x="-34" y="-26" width="68" height="96" rx="30"
+        ></rect>
+        <Helmet transform={pose.head} />
+        <g data-part="coin-seen" opacity={pose['coin-seen']}>
+            <g data-part="coin" transform={pose.coin}>
+                <circle r="16" fill="var(--yellow)"></circle>
+                <circle r="8.5" stroke-width="3"></circle>
+            </g>
+        </g>
+        <Limb name="right" pose={pose} />
+        <g data-part="tin" transform={pose.tin}>
+            <path fill="var(--red)" d="M-25-22V24Q-25 32 0 32T25 24V-22"></path>
+            <path stroke="var(--yellow)" stroke-width="7" d="M-21 4Q0 12 21 4"
+            ></path>
+            <ellipse cy="-22" rx="25" ry="8" fill="var(--grey)"></ellipse>
+            <path stroke-width="6" d="M-11-22H11"></path>
+        </g>
+        <Limb name="left" pose={pose} wears="sleeve" />
+        <g data-part="palm" transform={pose.palm}>
+            {hand.map(d => <path stroke-width="17" d={d} />)}
+            <rect
+                x="-22"
+                y="-34"
+                width="43"
+                height="38"
+                rx="14"
+                fill="var(--yellow)"></rect>
+            {
+                hand.map(d => (
+                    <path stroke="var(--yellow)" stroke-width="9" d={d} />
+                ))
+            }
+        </g>
+    </g>
+</Act>

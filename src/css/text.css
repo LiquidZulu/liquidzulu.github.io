@@ -1,0 +1,223 @@
+/* The text of a lesson or a script, as it comes out of textMarkdown.ts */
+.spectral article {
+    font-size: clamp(1.15rem, 0.6rem + 0.62vw, 1.9rem);
+    line-height: 1.62;
+    overflow-wrap: break-word;
+}
+
+.spectral article > * + * {
+    margin-top: 1.25em;
+}
+
+.spectral article :is(h1, h2, h3, h4) {
+    position: relative;
+    font-size: 2.5em;
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 0.98;
+    text-wrap: balance;
+    scroll-margin-top: 12vh;
+}
+
+.spectral article h2 {
+    font-size: 1.95em;
+}
+
+.spectral article h3 {
+    font-size: 1.55em;
+}
+
+.spectral article h4 {
+    font-size: 1.25em;
+}
+
+.spectral article * + h1 {
+    margin-top: 2.4em;
+}
+
+.spectral article * + :is(h2, h3, h4) {
+    margin-top: 2em;
+}
+
+.spectral article :is(h1, h2, h3, h4) + * {
+    margin-top: 1.1em;
+}
+
+.spectral article p {
+    position: relative;
+    scroll-margin-top: 20vh;
+    text-wrap: pretty;
+}
+
+.spectral article a {
+    text-decoration: underline;
+    text-decoration-color: var(--red);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+    transition: color 0.2s;
+}
+
+.spectral article a:hover {
+    color: var(--yellow);
+}
+
+/* Formulas do not wrap */
+@media (max-width: 359px) {
+    .spectral article {
+        font-size: 1rem;
+    }
+}
+
+/* The edge of the ribbon */
+.spectral article blockquote {
+    padding-left: 1.4em;
+    border-left: 4px solid;
+    border-image: linear-gradient(
+            var(--red),
+            var(--orange) 25%,
+            var(--yellow) 50%,
+            var(--green) 75%,
+            var(--blue)
+        )
+        1;
+    color: #d8d2d1;
+}
+
+.spectral article blockquote > * + * {
+    margin-top: 1em;
+}
+
+.spectral article :is(ol, ul) {
+    padding-left: 1.4em;
+    list-style: disc;
+}
+
+.spectral article ol {
+    list-style: decimal;
+}
+
+.spectral article li + li {
+    margin-top: 0.5em;
+}
+
+.spectral article li::marker {
+    color: var(--orange);
+    font-weight: 600;
+}
+
+.spectral article img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+}
+
+.spectral article :is(pre, code) {
+    font-family: ui-monospace, 'Cascadia Mono', 'DejaVu Sans Mono', Menlo,
+        monospace;
+    font-size: 0.88em;
+}
+
+.spectral article pre {
+    padding: 1em 1.3em;
+    background: #17141b !important;
+    line-height: 1.45;
+    overflow-x: auto;
+}
+
+.spectral article pre code {
+    font-size: 1em;
+}
+
+.spectral article :not(pre) > code {
+    padding: 0.1em 0.35em;
+    background: #221e26;
+}
+
+/* A diagram, black on white: the other way around it is not as blinding */
+.spectral article img[src*='donut'] {
+    width: 100%;
+    filter: invert(1);
+    mix-blend-mode: lighten;
+}
+
+.spectral article math {
+    font-family: 'Cambria Math', 'STIX Two Math', 'Latin Modern Math',
+        'Times New Roman', serif;
+    font-size: 1.08em;
+}
+
+/* As letters rather than as the symbols that look like them, not every device has those */
+.spectral article mi {
+    font-style: italic;
+    text-transform: none;
+}
+
+.spectral article mi[mathvariant='normal'] {
+    font-style: normal;
+}
+
+/* Comes up next to whatever you are pointing at */
+.spectral article .link-here {
+    position: absolute;
+    top: 0;
+    right: 100%;
+    width: 1.6em;
+    color: #8a838b;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.spectral article .link-here::before {
+    content: '#' / '';
+}
+
+.spectral article :is(h1, h2, h3, h4) .link-here {
+    width: 1em;
+}
+
+.spectral article :hover > .link-here,
+.spectral article .link-here:focus-visible {
+    opacity: 1;
+}
+
+.spectral article .footref {
+    padding: 0.3em 0.15em;
+    color: var(--yellow);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.spectral article sup {
+    line-height: 0;
+}
+
+/* Some go on for a few paragraphs, and there is nothing after the last one */
+.spectral article :is(.footnote, .footnote ~ p, .footnote ~ blockquote) {
+    margin-top: 0.9em;
+    color: var(--ash);
+    font-size: 0.86em;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.spectral article .footnote sup a {
+    padding: 0.3em 0.15em 0.3em 0;
+    color: var(--yellow);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* The one that you have just clicked on */
+.spectral article .footnote:has(:target) {
+    background: #2b2911;
+    color: var(--light);
+    box-shadow: 0 0 0 0.6em #2b2911;
+}
+
+.spectral article :target {
+    scroll-margin-top: 30vh;
+}

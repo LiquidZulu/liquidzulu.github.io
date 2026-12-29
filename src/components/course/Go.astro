@@ -1,0 +1,45 @@
+---
+// The way further, on something that is a link as a whole. The ribbon ends up in it, unless it is `quiet`.
+const { quiet } = Astro.props;
+---
+
+<span
+    class:list={['go', quiet ? 'quiet' : 'button']}
+    data-ribbon-star={quiet ? undefined : true}
+    aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M3 12H20M13 5l7 7-7 7"></path></svg>
+</span>
+
+<style>
+    .go {
+        display: block;
+        width: fit-content;
+        margin-top: 2.25rem;
+        padding: 0.7rem 1.5rem;
+    }
+
+    .quiet {
+        margin-top: 1.25rem;
+        padding: 0;
+    }
+
+    :global(a:hover) .quiet,
+    :global(a:focus-visible) .quiet {
+        color: var(--yellow);
+    }
+
+    svg {
+        width: 2.6rem;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 3.2;
+        transition: translate 0.25s;
+        /* Without a layer of its own the browser puts off drawing what is around it until it is on the screen, and then it stutters */
+        will-change: translate;
+    }
+
+    :global(a:hover) svg,
+    :global(a:focus-visible) svg {
+        translate: 0.35rem 0;
+    }
+</style>

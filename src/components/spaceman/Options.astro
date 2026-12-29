@@ -1,0 +1,138 @@
+---
+import Act from './Act.astro';
+import Helmet from './Helmet.astro';
+import Limb from './Limb.astro';
+import { options } from '../../scripts/spaceman/acts';
+
+const pose = options.pose(options.still, Infinity);
+
+// From the desk up: how far off centre, how wide, how thick, what colour
+const left: [number, number, number, string][] = [
+    [0, 104, 24, 'blue'],
+    [-6, 92, 18, 'light'],
+    [5, 98, 22, 'red'],
+    [-3, 80, 16, 'yellow'],
+    [6, 90, 24, 'green'],
+    [-8, 84, 18, 'peach'],
+    [2, 94, 20, 'orange'],
+    [9, 72, 16, 'blue'],
+    [-2, 80, 22, 'red'],
+];
+const right: typeof left = [
+    [0, 100, 20, 'red'],
+    [6, 92, 24, 'yellow'],
+    [-5, 86, 18, 'blue'],
+    [4, 96, 22, 'orange'],
+    [-4, 78, 18, 'light'],
+    [3, 86, 20, 'green'],
+];
+const pile = (books: typeof left) => {
+    let y = 0;
+    return books.map(([x, w, h, colour]) => ({
+        x: x - w / 2,
+        y: (y -= h),
+        w,
+        h,
+        colour,
+    }));
+};
+const height = right.reduce((sum, [, , h]) => sum + h, 0);
+const scribble = Array.from({ length: 34 }, (_, i) => {
+    const a = i * 0.55;
+    const x = 27 * Math.cos(a) * (0.65 + 0.35 * Math.sin(a * 2.3));
+    return `${Math.round(x)} ${Math.round(17 * Math.sin(a * 1.27))}`;
+}).join(' ');
+---
+
+<Act name="options" viewBox="-200 -200 400 340">
+    {
+        [
+            ['loose-1', 'yellow'],
+            ['loose-2', 'blue'],
+        ].map(([part, colour]) => (
+            <g data-part={part} transform={pose[part]}>
+                <rect
+                    x="-24"
+                    y="-17"
+                    width="48"
+                    height="34"
+                    rx="4"
+                    fill={`var(--${colour})`}
+                />
+                <path d="M-13-17V17" stroke-width="4" />
+            </g>
+        ))
+    }
+    {
+        [
+            ['left-pile', left, -138],
+            ['right-pile', right, 138],
+        ].map(([part, books, x]) => (
+            <g transform={`translate(${x} 58)`}>
+                <g data-part={part} transform={pose[part as string]}>
+                    {pile(books as typeof left).map(b => (
+                        <>
+                            <rect
+                                x={b.x}
+                                y={b.y}
+                                width={b.w}
+                                height={b.h}
+                                rx="4"
+                                fill={`var(--${b.colour})`}
+                            />
+                            <path
+                                d={`M${b.x + 14} ${b.y}v${b.h}m7 0v-${b.h}`}
+                                stroke-width="3"
+                            />
+                        </>
+                    ))}
+                    {part === 'right-pile' && (
+                        <g transform={`translate(0 -${height})`}>
+                            <g data-part="another" transform={pose.another}>
+                                <g
+                                    data-part="another-seen"
+                                    opacity={pose['another-seen']}>
+                                    <rect
+                                        x="-46"
+                                        y="-26"
+                                        width="92"
+                                        height="26"
+                                        rx="4"
+                                        fill="var(--red)"
+                                    />
+                                    <path
+                                        d="M-32-26v26m7 0v-26"
+                                        stroke-width="3"
+                                    />
+                                </g>
+                            </g>
+                        </g>
+                    )}
+                </g>
+            </g>
+        ))
+    }
+
+    <Limb name="left-leg" pose={pose} wears="boot" />
+    <Limb name="right-leg" pose={pose} wears="boot" />
+    <g data-part="body" transform={pose.body}>
+        <rect fill="var(--grey)" x="-49" y="-36" width="98" height="82" rx="20"
+        ></rect>
+        <rect fill="var(--light)" x="-34" y="-26" width="68" height="80" rx="28"
+        ></rect>
+    </g>
+    <path fill="var(--paper)" d="M0 56Q-26 34-62 44V58H62V44Q26 34 0 56Z"
+    ></path>
+    <path d="M0 56V60"></path>
+    <Helmet transform={pose.head} />
+    <rect fill="var(--grey)" x="-205" y="56" width="410" height="17" rx="8"
+    ></rect>
+    <Limb name="left" pose={pose} />
+    <Limb name="right" pose={pose} />
+    <g data-part="scribble-seen" opacity={pose['scribble-seen']}>
+        <g data-part="scribble" transform={pose.scribble}>
+            <polyline points={scribble} stroke="var(--red)" stroke-width="4"
+            ></polyline>
+        </g>
+    </g>
+</Act>

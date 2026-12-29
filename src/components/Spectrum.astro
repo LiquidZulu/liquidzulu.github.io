@@ -1,0 +1,82 @@
+---
+/*
+A ribbon of spectral light that runs down the whole page, drawn in WebGL.
+
+Place it as the first child of a `position: relative` wrapper that starts at the top of the page, and Kindle.astro behind what is on the first screen. The ribbon's path is declared in the markup by whatever it has to weave around, so it always stays clear of the text no matter how the page reflows:
+
+    <section data-ribbon=".85 .5 .2 0 0">
+
+Each knot is `x y width split dither`, separate them with commas if you need more than one. The ribbon is a smooth curve through all of the knots on the page, in document order.
+
++ x       centre of the ribbon, as a fraction of the page width
++ y       where on the element, 0 is its top and 1 is its bottom
++ width   as a fraction of the page width, up to 16:9
++ split   0 is one continuous spectrum, 1 is four separate strands
++ dither  0 is film grain, 1 is halftone dots
+
+An element with `data-ribbon-star` is where the ribbon ends, a star is drawn behind it. `data-ribbon-face="x y size degrees"` puts the face from the logo in the ribbon. `data-ribbon-arrow` marks the arrow that it draws over, see ScrollArrow.astro.
+
+`data-ribbon-sm` and `data-ribbon-face-sm` take over on narrow screens.
+*/
+import { readFileSync } from 'node:fs';
+
+// The logo, softened so that the light bends around it rather than snapping. It is tiny, so it goes in the page and is there from the first frame.
+const face = readFileSync('./src/assets/face.webp', 'base64');
+---
+
+<div class="spectrum" aria-hidden="true">
+    <spectrum-ribbon>
+        <canvas class="stars"></canvas>
+        <canvas class="light"></canvas>
+        <img src={`data:image/webp;base64,${face}`} alt="" hidden />
+    </spectrum-ribbon>
+    <slot />
+</div>
+
+<script>
+    import { startSpectrum } from '../scripts/spectrum';
+
+    class SpectrumRibbon extends HTMLElement {
+        stop?: () => void;
+
+        connectedCallback() {
+            this.stop = startSpectrum(
+                this.querySelector('.light')!,
+                this.querySelector('.stars')!,
+                this.closest<HTMLElement>('.spectrum')!,
+                this.querySelector('img')!
+            );
+        }
+
+        disconnectedCallback() {
+            this.stop?.();
+        }
+    }
+
+    customElements.define('spectrum-ribbon', SpectrumRibbon);
+</script>
+
+<style>
+    .spectrum {
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        overflow: hidden;
+        pointer-events: none;
+    }
+
+    canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+    }
+
+    .light {
+        opacity: 0;
+    }
+
+    .light:global(.ready) {
+        opacity: 1;
+        transition: opacity 0.4s;
+    }
+</style>

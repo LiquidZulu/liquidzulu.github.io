@@ -1,0 +1,199 @@
+---
+/*
+Something to read: its opening, the text with its contents next to it, and what to read after that. `next` is whatever that is.
+
+The text goes in the default slot, `contents` is for next to it, and `reach` for what is always at hand on screens that have no room for that. `support` is what the button to Ko-fi says.
+*/
+import '../css/text.css';
+import Archivo from '../components/Archivo.astro';
+import ScrollArrow from '../components/ScrollArrow.astro';
+import Go from '../components/course/Go.astro';
+import Lead from '../components/course/Lead.astro';
+import Stars from '../components/course/Stars.astro';
+import SpectralLayout from './SpectralLayout.astro';
+
+const {
+    title,
+    name,
+    description,
+    date,
+    slug,
+    path,
+    time,
+    next,
+    support,
+    whole,
+} = Astro.props;
+---
+
+<SpectralLayout
+    title={title}
+    description={description}
+    ptype="article"
+    published={date}
+    slug={slug}
+    path={path}
+    skip="#md-content">
+    <header>
+        <Stars />
+        <Lead slug={slug} title={name} time={time} whole={whole}>
+            {description}
+            <ScrollArrow slot="after" href="#md-content" />
+        </Lead>
+    </header>
+    <Archivo />
+
+    <main id="md-content">
+        <slot name="contents" />
+        <article><slot /></article>
+    </main>
+
+    <a class="next" rel="next" href={`/${next.slug}`}>
+        <Stars />
+        <Lead
+            heading="h2"
+            lazy
+            infra={next.infra}
+            whole={whole}
+            slug={next.slug}
+            title={next.title}
+            time={next.time}>
+            {next.about}
+            <Go slot="then" />
+        </Lead>
+    </a>
+
+    {
+        Astro.slots.has('reach') && (
+            <div class="within-reach">
+                <slot name="reach" />
+            </div>
+        )
+    }
+    <a
+        class="video button"
+        href="https://ko-fi.com/liquidzulu/tiers"
+        target="_blank">
+        <img src="/kofi.png" alt="" loading="lazy" />
+        <span>
+            {support.split(/(?<=\?) /).map(line => <span>{line} </span>)}
+        </span>
+    </a>
+</SpectralLayout>
+
+<script>
+    // What stays on the screen comes in once the opening is gone, and the video once you have had a good look
+    const opening = document.querySelector('header')!;
+    const appear = (selector: string, after: number) =>
+        new IntersectionObserver(
+            ([{ isIntersecting }]) =>
+                document
+                    .querySelector(selector)
+                    ?.classList.toggle('here', !isIntersecting),
+            { rootMargin: `${after}px 0px 0px` }
+        ).observe(opening);
+    appear('.within-reach', -250);
+    appear('.video', Math.max(4000 - opening.offsetHeight, 0));
+
+    // At the end there is a bigger way to the next lesson, in the same place
+    new IntersectionObserver(([{ isIntersecting }]) =>
+        document
+            .querySelector('.within-reach')
+            ?.classList.toggle('done', isIntersecting)
+    ).observe(document.querySelector('.next .go')!);
+</script>
+
+<style>
+    header,
+    .next {
+        position: relative;
+        display: block;
+        overflow: clip;
+    }
+
+    #md-content {
+        timeline-scope: --reading;
+    }
+
+    article {
+        view-timeline: --reading;
+        max-width: 44rem;
+        margin-inline: auto;
+        padding: 10vh var(--gutter) 18vh;
+    }
+
+    .within-reach,
+    .video {
+        position: fixed;
+        bottom: 1.25rem;
+        z-index: 20;
+        opacity: 0;
+        translate: 0 2rem;
+        visibility: hidden;
+        transition:
+            opacity 0.25s,
+            translate 0.25s,
+            background-color 0.2s,
+            visibility 0.25s;
+    }
+
+    .here:not(.done) {
+        opacity: 1;
+        translate: none;
+        visibility: visible;
+    }
+
+    .within-reach {
+        inset-inline: 0;
+        width: fit-content;
+        margin-inline: auto;
+        border: 2px solid var(--void);
+    }
+
+    .video {
+        display: none;
+        right: 4.5rem;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.35rem 1rem 0.35rem 0.6rem;
+        font-size: 0.95rem;
+    }
+
+    /* A line for each sentence, or it gets so wide that it covers the text */
+    .video span span {
+        display: block;
+        line-height: 1.25;
+    }
+
+    .video img {
+        height: 1.9rem;
+    }
+
+    @media (min-width: 864px) {
+        .video {
+            display: flex;
+        }
+    }
+
+    @media (min-width: 1132px) {
+        .within-reach {
+            display: none;
+        }
+
+        #md-content {
+            display: grid;
+            grid-template-columns: minmax(17rem, 23vw) 1fr;
+        }
+
+        article {
+            max-width: calc(37em + 2 * var(--gutter));
+            margin-left: 8vw;
+        }
+
+        /* Below the contents, clear of the text */
+        .video {
+            right: auto;
+            left: calc(var(--gutter) - 0.6rem);
+        }
+    }
+</style>

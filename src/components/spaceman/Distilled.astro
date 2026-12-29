@@ -1,0 +1,149 @@
+---
+import Act from './Act.astro';
+import Helmet from './Helmet.astro';
+import Limb from './Limb.astro';
+import { distilled, pipe } from '../../scripts/spaceman/acts/distilled';
+
+const pose = distilled.pose(distilled.still, Infinity);
+
+const colours = ['red', 'blue', 'yellow'];
+// What is in the flask, from the top down
+const layers = [
+    ['blue', 4, 45.8],
+    ['green', 14, 43.8],
+    ['yellow', 24, 39.3],
+    ['orange', 33, 32],
+    ['red', 40, 22.7],
+];
+---
+
+<Act name="distilled" viewBox="-200 -200 400 340">
+    {
+        colours.map((colour, i) => (
+            <g data-part={`book-${i}`} transform={pose[`book-${i}`]}>
+                <g
+                    data-part={`book-${i}-seen`}
+                    opacity={pose[`book-${i}-seen`]}>
+                    <rect
+                        x="-29"
+                        y="-19"
+                        width="58"
+                        height="38"
+                        rx="4"
+                        fill={`var(--${colour})`}
+                    />
+                    <path d="M-17-19V19m-7 0v-38" stroke-width="3" />
+                </g>
+            </g>
+        ))
+    }
+
+    <path
+        stroke="var(--grey)"
+        stroke-width="8"
+        d="M-164 60-174 128M-86 60-76 128M-182 128H-68"></path>
+    <g transform="translate(-125 126)">
+        <g data-part="flame" transform={pose.flame}>
+            <path
+                fill="var(--orange)"
+                stroke="none"
+                d="M0 0C-26 0-24-20-10-30-10-20-4-20-2-24 0-32-4-38 2-46 4-34 22-26 20-12 18-2 10 0 0 0Z"
+            ></path>
+            <path
+                fill="var(--yellow)"
+                stroke="none"
+                d="M0 0C-12 0-12-10-4-18 0-12 2-18 3-24 10-16 14-2 0 0Z"></path>
+        </g>
+    </g>
+    <g data-part="flask" transform={pose.flask}>
+        <g transform="translate(-125 24)">
+            <circle r="46" fill="var(--void)"></circle>
+            {
+                layers.map(([colour, y, x]) => (
+                    <path
+                        stroke="none"
+                        fill={`var(--${colour})`}
+                        d={`M-${x} ${y}A46 46 0 0 0 ${x} ${y}Z`}
+                    />
+                ))
+            }
+            {
+                [4, 6, 3, 4, 5].map((r, i) => (
+                    <g
+                        data-part={`bubble-${i}`}
+                        transform={pose[`bubble-${i}`]}>
+                        <circle
+                            data-part={`bubble-${i}-seen`}
+                            opacity={pose[`bubble-${i}-seen`]}
+                            r={r}
+                            fill="var(--light)"
+                            stroke="none"
+                        />
+                    </g>
+                ))
+            }
+            <path stroke="var(--light)" d="M-17-90V-43A46 46 0 1 0 17-43V-90"
+            ></path>
+            <path
+                stroke="var(--light)"
+                stroke-width="4"
+                d="M-30 8A31 31 0 0 1-22-18"></path>
+        </g>
+        <path fill="var(--grey)" d="M-167-92H-83L-106-62H-144Z"></path>
+    </g>
+    <path stroke-width="22" d={pipe}></path>
+    <path stroke="var(--light)" stroke-width="15" d={pipe}></path>
+    <path stroke-width="7" d={pipe}></path>
+    {
+        [0, 1, 2].map(i => (
+            <g data-part={`lump-${i}`} transform={pose[`lump-${i}`]}>
+                <circle r="4.5" fill="var(--yellow)" stroke="none" />
+            </g>
+        ))
+    }
+
+    <g data-part="him" transform={pose.him}>
+        <Limb name="right" pose={pose} />
+        <rect fill="var(--grey)" x="-49" y="-36" width="98" height="82" rx="20"
+        ></rect>
+        <g class="limb">
+            <path d="M20 50C62 44 78 66 52 78S14 84-8 82"></path>
+            <path class="sleeve" d="M20 50C62 44 78 66 52 78S14 84-8 82"></path>
+            <path class="boot" d="M12 83-8 82"></path>
+            <path d="M-20 50C-62 44-78 66-52 78S-14 90 8 92"></path>
+            <path class="sleeve" d="M-20 50C-62 44-78 66-52 78S-14 90 8 92"
+            ></path>
+            <path class="boot" d="M-10 90 10 92"></path>
+        </g>
+        <rect fill="var(--light)" x="-34" y="-26" width="68" height="86" rx="28"
+        ></rect>
+        <Helmet transform={pose.head} />
+        <Limb name="left" pose={pose} />
+        <g transform="translate(-62 14)rotate(-10)">
+            <g data-part="rays" opacity={pose.rays}>
+                <path
+                    stroke="var(--yellow)"
+                    stroke-width="5"
+                    d="M-42-24-54-34M-20-38-26-54M18-40 20-54"></path>
+            </g>
+            <path
+                fill="var(--paper)"
+                d="M0-14Q-15-27-33-22V14H33V-22Q15-27 0-14Z"></path>
+            <path fill="var(--green)" d="M0-8-37-17V17L0 26 37 17V-17Z"></path>
+            <path d="M0-8V26"></path>
+        </g>
+        <g class="limb">
+            <path data-part="left-end" d={pose['left-end']}></path>
+            <path class="glove" data-part="left-end" d={pose['left-end']}
+            ></path>
+        </g>
+    </g>
+    <g data-part="drop" transform={pose.drop}>
+        <path
+            data-part="drop-seen"
+            opacity={pose['drop-seen']}
+            fill="var(--yellow)"
+            stroke-width="3"
+            d="M0-12C2-4 8 0 8 6A8 8 0 0 1-8 6C-8 0-2-4 0-12Z"></path>
+    </g>
+</Act>

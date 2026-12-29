@@ -1,0 +1,50 @@
+---
+/*
+Every page in the spectral theme after the landing page. `path` is for the breadcrumbs, and `skip` is where the actual content starts.
+*/
+import '../css/spectral.css';
+import Layout from './Layout.astro';
+import Footer from '../components/Footer.astro';
+import Navbar from '../components/Navbar.astro';
+import SkipToContent from '../components/SkipToContent.astro';
+
+const { path, skip, ...rest } = Astro.props;
+---
+
+<Layout {...rest}>
+    <div class="spectral">
+        <SkipToContent href={skip} />
+        <Navbar path={path} prefetch={false}>
+            <a href="/courses" class="button nav-button">courses</a>
+        </Navbar>
+        <slot />
+        <Footer noShadow={true} bg />
+    </div>
+</Layout>
+
+<!-- Browsers that can will have the next page open before you have finished clicking on it -->
+<script
+    is:inline
+    type="speculationrules"
+    set:html={JSON.stringify({
+        prerender: [
+            {
+                where: {
+                    and: [
+                        { href_matches: '/*' },
+                        { not: { selector_matches: "[href^='#']" } },
+                    ],
+                },
+                eagerness: 'moderate',
+            },
+        ],
+    })}
+/>
+
+<script>
+    import { reveal } from '../scripts/reveal';
+    import { upcoming } from '../scripts/upcoming';
+
+    reveal(document.querySelectorAll<HTMLElement>('.reveal'));
+    upcoming();
+</script>

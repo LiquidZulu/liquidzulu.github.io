@@ -19,6 +19,7 @@
         "@astrojs/prefetch": "^0.1.2",
         "@astrojs/prism": "^3.1.0",
         "@astrojs/tailwind": "^5.1.0",
+        "@fontsource-variable/archivo": "^6.0.1",
         "@motion-canvas/2d": "^3.17.2",
         "@motion-canvas/core": "^3.17.2",
         "@motion-canvas/player": "^3.17.2",
@@ -49,8 +50,11 @@
         "youtubei.js": "^11.0.1"
     },
     "devDependencies": {
+        "esbuild": "^0.20.2",
+        "mathjax-full": "^3.2.2",
         "prettier": "^3.3.1",
         "prettier-plugin-astro": "^0.14.0",
+        "rehype-raw": "^7.0.0",
         "remark-obsidian": "^1.8.0",
         "sass": "^1.77.4"
     }

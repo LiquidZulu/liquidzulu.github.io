@@ -1,0 +1,33 @@
+/* Archivo, but only the characters and weights that the page uses, which is a fifth of the size. Anything else comes from the full version, 'Archivo Variable', and that is only downloaded if it is needed. These are made by scripts/subset-archivo, and the upright ones are in Archivo.astro. */
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource-variable/archivo/wdth-italic.css';
+
+@font-face {
+    font-family: 'Archivo';
+    font-style: italic;
+    font-weight: 400 600;
+    font-display: swap;
+    src: url('../assets/fonts/archivo-italic.woff2') format('woff2');
+    unicode-range: U+0020-007E, U+00A0, U+00A9, U+00B7, U+2013, U+2014, U+2018,
+        U+2019, U+201C, U+201D, U+2022, U+2026;
+}
+
+@font-face {
+    font-family: 'Archivo';
+    font-style: italic;
+    font-weight: 400 600;
+    font-display: swap;
+    src: url('../assets/fonts/archivo-italic-accents.woff2') format('woff2');
+    unicode-range: U+00C0-00D6, U+00D8-00F6, U+00F8-00FF;
+}
+
+@font-face {
+    font-family: 'Archivo';
+    font-style: italic;
+    font-weight: 900;
+    font-stretch: 125%;
+    font-display: swap;
+    src: url('../assets/fonts/archivo-wide-italic.woff2') format('woff2');
+    unicode-range: U+0020-007E, U+00A0, U+00A9, U+00B7, U+2013, U+2014, U+2018,
+        U+2019, U+201C, U+201D, U+2022, U+2026;
+}
