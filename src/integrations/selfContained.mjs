@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
-import { build } from 'esbuild';
+import { build, transform } from 'esbuild';
 import postcss from 'postcss';
 import sharp from 'sharp';
 
@@ -9,18 +9,55 @@ const all = (text, pattern) =>
     [...text.matchAll(pattern)].flatMap(m => m[1].split(/\s+/));
 
 // Every name that a selector could be looking for. Scripts add classes too, so any word in one of those might be a class.
-const namesIn = (html, scripts) => ({
-    classes: new Set([
-        ...all(html, / (?:class|id)="([^"]*)"/g),
-        ...all(scripts, /([\w-]+)/g),
-    ]),
-    tags: new Set(all(html.toLowerCase(), /<([a-z][\w-]*)/g)),
-    attributes: new Set(all(html, /[\s"]([\w:-]+)(?==|[\s>])/g)),
-});
+const namesIn = (html, scripts) => {
+    const inside = all(
+        html,
+        /<script(?![^>]*(?:json|speculationrules))[^>]*>([^]*?)<\/script>/g
+    );
+    const inScripts = all(`${scripts} ${inside.join(' ')}`, /([\w-]+)/g);
+    const tags = html.match(/<[a-z](?:[^>"']|"[^"]*"|'[^']*')*>/gi).join('');
+    return {
+        mentions: name => html.includes(name) || scripts.includes(name),
+        classes: new Set([
+            ...all(tags, / (?:class|id)="([^"]*)"/g),
+            ...inScripts,
+        ]),
+        tags: new Set(all(html.toLowerCase(), /<([a-z][\w-]*)/g)),
+        attributes: new Set([
+            ...all(tags, /[\s"]([\w:-]+)(?==|[\s>])/g),
+            ...inScripts,
+            'open', // the browser does that one by itself
+        ]),
+    };
+};
+
+// `:is(a, b)` and the like are looking for a or b, so at least one of those has to be possible. Gives back what is around them, or nothing if none is.
+const LISTS = /(?<!\\):(?:is|where|has)\(/;
+const withoutLists = (selector, names) => {
+    for (let at; (at = selector.match(LISTS)); ) {
+        const start = at.index + at[0].length;
+        const parts = [''];
+        let end = start;
+        for (let depth = 1; depth; end++) {
+            const c = selector[end];
+            if (c === undefined) return selector; // not something it understands
+            if (c === '(') depth++;
+            if (c === ')') depth--;
+            if (c === ',' && depth === 1) parts.push('');
+            else if (depth) parts[parts.length - 1] += c;
+        }
+        if (!parts.some(part => couldMatch(part, names))) return null;
+        selector = selector.slice(0, at.index) + selector.slice(end);
+    }
+    return selector;
+};
 
 // Whether something on the page could match this selector. Anything it is not sure about it keeps.
-const couldMatch = (selector, { classes, tags, attributes }) => {
-    let rest = selector
+const couldMatch = (selector, names) => {
+    const { classes, tags, attributes } = names;
+    const around = withoutLists(selector, names);
+    if (around === null) return false;
+    let rest = around
         .replace(/(?<!\\)::?[\w-]+(\((?:[^()]|\([^()]*\))*\))?/g, '')
         .replace(/(?<!\\)\[([\w-]+)[^\]]*\]/g, (_, name) =>
             attributes.has(name) ? '' : '.!'
@@ -32,6 +69,18 @@ const couldMatch = (selector, { classes, tags, attributes }) => {
     });
     const elements = rest.match(/[a-z][\w-]*/gi) ?? [];
     return possible && elements.every(tag => tags.has(tag.toLowerCase()));
+};
+
+// Astro puts a few KB about how to animate from one page to the next in every page that has a `transition:animate`, but those animations are only there with <ViewTransitions />
+const still = css => {
+    const root = postcss.parse(css);
+    root.walkRules(/::view-transition|data-astro-transition-fallback/, rule =>
+        rule.remove()
+    );
+    root.walkAtRules(rule => {
+        if (rule.nodes && !rule.nodes.length) rule.remove();
+    });
+    return root.toString();
 };
 
 const prune = (css, names) => {
@@ -49,7 +98,10 @@ const prune = (css, names) => {
     });
     const used = values.join(' ');
     root.walkAtRules(/keyframes$/, rule => {
-        if (!used.split(/[\s,]+/).includes(rule.params)) rule.remove();
+        const { params } = rule;
+        // The rows on the first page of the wiki have theirs in a style attribute
+        if (!used.split(/[\s,]+/).includes(params) && !names.mentions(params))
+            rule.remove();
     });
     root.walkAtRules('font-face', rule => {
         let family;
@@ -61,6 +113,19 @@ const prune = (css, names) => {
                 elsewhere ||= d.value.includes(name);
         });
         if (!elsewhere) rule.remove();
+    });
+    // Variables that nothing asks for. Taking one out can leave another without anybody who does.
+    for (let found = true; found; ) {
+        found = false;
+        const asked = new Set(root.toString().match(/(?<=var\(\s*)--[\w-]+/g));
+        root.walkDecls(/^--/, decl => {
+            if (asked.has(decl.prop) || names.mentions(decl.prop)) return;
+            decl.remove();
+            found = true;
+        });
+    }
+    root.walkRules(rule => {
+        if (!rule.nodes.length) rule.remove();
     });
     root.walkAtRules(rule => {
         if (rule.nodes && !rule.nodes.length) rule.remove();
@@ -121,7 +186,18 @@ const smaller = async (html, root, cache) => {
     return html;
 };
 
-// Puts everything that the pages in the spectral theme need in order to be seen in the page itself, so that somebody arriving for the first time does not have to wait for another round trip. Styles that are for other pages are left out.
+// Whatever a script only asks for later on stays a file of its own
+const apart = {
+    name: 'apart',
+    setup: ({ onResolve }) =>
+        onResolve({ filter: /./ }, ({ kind, path, importer, resolveDir }) =>
+            kind === 'dynamic-import'
+                ? { path: `/_astro/${basename(path)}`, external: true }
+                : undefined
+        ),
+};
+
+// Puts everything that the pages in the spectral theme and the wiki need in order to be seen in the page itself, so that somebody arriving for the first time does not have to wait for another round trip. Styles that are for other pages are left out.
 export const selfContained = () => {
     let cache;
     return {
@@ -136,7 +212,11 @@ export const selfContained = () => {
                     readFileSync(join(dir.pathname, href), 'utf8');
                 const pages = all
                     .map(({ pathname }) => join(pathname, 'index.html'))
-                    .filter(page => /class="spectral[" ]/.test(read(page)));
+                    .filter(
+                        page =>
+                            /class="spectral[" ]/.test(read(page)) ||
+                            /^brain\/(?!components)/.test(page)
+                    );
 
                 // All of them in one, along with whatever they import. Most pages have the same ones.
                 const bundles = new Map();
@@ -154,9 +234,10 @@ export const selfContained = () => {
                             resolveDir: dir.pathname,
                         },
                         bundle: true,
+                        plugins: [apart],
                         minify: true,
                         write: false,
-                        format: 'iife',
+                        format: 'esm',
                         target: 'es2020',
                     });
                     return outputFiles[0].text.trim();
@@ -174,11 +255,16 @@ export const selfContained = () => {
                         }
                     );
                     // The page can be read without any of them, so they wait until it is on the screen, unless it is only being opened in the background. What Astro adds is for fetching the pages after this one, that can wait until everything here has loaded.
+                    const prefetches = /<a\s[^>]*rel="[^"]*prefetch/.test(html);
                     const [ours, astros] = await Promise.all(
                         [false, true].map(later =>
                             bundle(
                                 hrefs.filter(
-                                    h => read(h).includes('prefetch') === later
+                                    h =>
+                                        read(h).includes('prefetch') ===
+                                            later &&
+                                        (prefetches ||
+                                            !read(h).includes('~="prefetch"'))
                                 )
                             )
                         )
@@ -192,15 +278,31 @@ export const selfContained = () => {
                             return css === read(href) ? '<!--styles-->' : '';
                         }
                     );
+                    if (!html.includes('astro-view-transitions-enabled'))
+                        html = html.replace(
+                            /<style>([^<]*::view-transition[^<]*)<\/style>/g,
+                            (_, css) => `<style>${still(css)}</style>`
+                        );
+                    // The tags come along so that whatever is in quotes is left alone
+                    html = html.replace(
+                        /<!--(?!styles-->)[^]*?-->|<(script|style)\b[^]*?<\/\1>|<[a-z](?:[^>"']|"[^"]*"|'[^']*')*>/gi,
+                        part => (part.startsWith('<!--') ? '' : part)
+                    );
                     const names = namesIn(html, ours + astros);
-                    const pruned = prune(css, names);
+                    const { code: pruned } = await transform(
+                        prune(css, names),
+                        { loader: 'css', minify: true }
+                    );
                     html = html.replace(
                         '<!--styles-->',
                         () => `<style>${pruned}</style>`
                     );
 
+                    const after =
+                        astros &&
+                        `const later=()=>{${astros}};document.readyState==="complete"?later():addEventListener("load",later)`;
                     const code = `const run=()=>{${ours}
-const later=()=>{${astros}};document.readyState==="complete"?later():addEventListener("load",later)};document.prerendering?run():requestAnimationFrame(()=>setTimeout(run))`;
+${after}};document.prerendering?run():requestAnimationFrame(()=>setTimeout(run))`;
                     html = html.replace(
                         '</body>',
                         () =>

@@ -6,6 +6,7 @@ type NodeStringMap = (node: TNodeValue) => string;
 import { regexReplace } from './regexReplace';
 import { wikilinksToHypertextLinks } from './wikilinks';
 import { paragraphRegex } from './paragraphIdCreator';
+import { drawing, maths } from './maths';
 
 const nodeReplacer: (
     node: TNodeValue,
@@ -68,6 +69,17 @@ export const fixObsidianDashes: NodeNodeMap = node =>
             x => '–'
         ),
     });
+// Every formula becomes a node of its own, so that the ones in a heading stay out of its link
+export const obsidianMaths = (node: TNodeValue, index: number, parent: any) => {
+    if (!/[$\\]/.test(node.value)) return;
+    const nodes = maths(node.value, drawing).map(part => ({
+        type: part.type === 'raw' ? 'html' : 'text',
+        value: part.value,
+        position: node.position, // without one, text on its own in a table goes missing
+    }));
+    parent.children.splice(index, 1, ...nodes);
+    return index + nodes.length;
+};
 export const paragraphLinks = (node: Element) => {
     paragraphRegex(node);
 };

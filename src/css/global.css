@@ -23,7 +23,7 @@
 }
 
 .oswald {
-    font-family: 'Oswald';
+    font-family: 'Oswald', 'Oswald Fallback';
 }
 
 .phudu {

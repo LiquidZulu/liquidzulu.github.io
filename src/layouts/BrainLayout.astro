@@ -1,5 +1,6 @@
 ---
-import { ScrollUp } from '../components';
+import Oswald from '../components/Oswald.astro';
+import ScrollUp from '../components/ScrollUp.astro';
 import { SEO } from 'astro-seo'; // https://github.com/jonasmerlin/astro-seo/tree/main
 
 export interface Props {
@@ -7,10 +8,9 @@ export interface Props {
     description?: string;
     ptype?: 'article';
     published?: string;
-    MJ: boolean;
 }
 
-const { title, description, ptype, published, MJ, slug } = Astro.props;
+const { title, description, ptype, published, slug } = Astro.props;
 
 const META = {
     title: !!title ? title : 'LiquidZulu | Philosophy Distilled',
@@ -22,6 +22,21 @@ const META = {
         ptype == 'article' && !!published
             ? `article:${published}`
             : 'article:LiquidZulu',
+};
+
+// Browsers that can do it open a page of the wiki in the background once the mouse has been on the link for a moment, or as soon as it is pressed
+const rules = {
+    prerender: [
+        {
+            where: {
+                and: [
+                    { href_matches: '/brain/*' },
+                    { not: { selector_matches: '[href^="#"]' } },
+                ],
+            },
+            eagerness: 'moderate',
+        },
+    ],
 };
 ---
 
@@ -51,7 +66,11 @@ const META = {
             }}
             extend={{
                 link: [
-                    { rel: 'icon', href: '/logo.svg', type: 'image/svg+xml' },
+                    {
+                        rel: 'icon',
+                        href: '/favicon.svg',
+                        type: 'image/svg+xml',
+                    },
                 ],
                 meta: [
                     { name: 'viewport', content: 'width=device-width' },
@@ -62,38 +81,20 @@ const META = {
             }}
         />
 
+        <Oswald />
         {
-            (() => {
-                if (!!MJ) {
-                    return (
-                        <Fragment>
-                            <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?version=4.8.0&features=es6" />
-                            <script
-                                id="MathJax-script"
-                                async
-                                src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
-                            />
-                            <script>
-                                {
-                                    (MathJax = {
-                                        tex: {
-                                            inlineMath: [
-                                                ['$', '$'],
-                                                ['\\(', '\\)'],
-                                            ],
-                                        },
-                                        svg: {
-                                            fontCache: 'global',
-                                        },
-                                    })
-                                }
-                            </script>
-                        </Fragment>
-                    );
-                }
-            })()
+            import.meta.env.PROD && (
+                <script
+                    is:inline
+                    type="speculationrules"
+                    set:html={JSON.stringify(rules)}
+                />
+            )
         }
-        <script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2"></script>
+        <script>
+            import { ahead } from '../scripts/ahead';
+            ahead();
+        </script>
     </head>
     <body class="bg-[#0B0F13] -z-50 text-slate-50 w-screen relative">
         <slot />

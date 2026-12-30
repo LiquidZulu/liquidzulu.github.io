@@ -34,12 +34,9 @@ const backlinks = computeBacklinks(brain);
 const { Content, headings } = await noteInfo.render();
 
 import Layout from '../../../layouts/BrainLayout.astro';
-import {
-    BuyCoffee,
-    Footer,
-    SkipToContent,
-    NoisePanel,
-} from '../../../components';
+import BuyCoffee from '../../../components/BuyCoffee.astro';
+import Footer from '../../../components/Footer.astro';
+import SkipToContent from '../../../components/SkipToContent.astro';
 
 import { BrainDivider, BrainNavbar, BrainTag, BrainPanel } from '../components';
 
@@ -53,15 +50,8 @@ import _ from 'lodash';
     description={getNoteDescription(noteInfo.body)}
     ptype="article"
     published={noteInfo.data.date}
-    MJ={true}
     slug={'brain'}>
     <!-- <ViewTransitions slot="head" /> -->
-    <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Oswald&family=Phudu&family=Bebas+Neue&display=swap"
-        slot="head"
-        defer
-    />
     <!-- <Debug {noteInfo} /> -->
     <SkipToContent href="#md-content" />
     <BrainNavbar note={slug} />
@@ -174,7 +164,7 @@ import _ from 'lodash';
     h4,
     h5,
     h6 {
-        font-family: Oswald;
+        font-family: Oswald, 'Oswald Fallback';
     }
 
     .text-1xl {
@@ -185,6 +175,36 @@ import _ from 'lodash';
         h#{$i} {
             @apply text-#{7 - $i}xl;
         }
+    }
+
+    /* The formulas are drawn while the site is being built, see src/util/maths.ts */
+    mjx-container {
+        direction: ltr;
+        position: relative;
+
+        &[display='true'] {
+            display: block;
+            text-align: center;
+            margin: 1em 0;
+        }
+
+        svg {
+            display: inline;
+            overflow: visible;
+            min-width: 1px;
+            min-height: 1px;
+        }
+    }
+
+    mjx-assistive-mml {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(1px, 1px, 1px, 1px);
+        user-select: none;
     }
 
     .link-exists {

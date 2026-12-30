@@ -1,0 +1,114 @@
+---
+/*
+The button and the box of the search, and everything about opening and closing it. What is found is up to WikiSearch and FuzzySearch.
+
+A click next to the box lands on the box as well as far as the browser is concerned, so that goes by where it was. It has to start there too, or selecting the words and letting go of them outside would close it.
+
+It is Ctrl+K, or ⌘K on a Mac, and not Alt+X: that types ≈ on a Mac, and after switching windows with Alt+Tab the page never heard that Alt was let go of. K goes by number, because it is another letter on some keyboards. A Mac does not say when K is let go of while ⌘ is still held.
+*/
+---
+
+<button
+    id="fuzzy_search_button"
+    type="button"
+    class="border border-zinc-100 w-42 md:w-64 flex items-center text-sm leading-6 text-zinc-100 rounded-sm ring-1 ring-zinc-900/10 shadow-sm py-1.5 pl-2 pr-3 hover:ring-zinc-300 highlight-white/5 hover:bg-zinc-700"
+    ><svg
+        width="24"
+        height="24"
+        fill="none"
+        aria-hidden="true"
+        class="mr-3 flex-none"
+        ><path
+            d="m19 19-3.5-3.5"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"></path><circle
+            cx="11"
+            cy="11"
+            r="6"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"></circle></svg
+    >Fuzzy search<span
+        class="hidden md:inline-block flex-none ml-auto pl-3 text-xs font-semibold"
+        ><kbd
+            id="fuzzy_search_key_ctrl"
+            class="kbd border border-zinc-100 bg-[#0B0F13] rounded-sm">Ctrl</kbd
+        >
+        <kbd
+            id="fuzzy_search_key_k"
+            class="kbd border border-zinc-100 bg-[#0B0F13] rounded-sm">K</kbd
+        ></span
+    ></button
+>
+
+<dialog
+    transition:slide
+    id="fuzzy_search_modal"
+    class="bg-[#0B0F13] text-zinc-100 p-4 rounded-md border border-zinc-100">
+    <input
+        id="fuzzy_search_input"
+        type="text"
+        placeholder="Type here"
+        class="bg-[#0B0F13] border border-zinc-100 input w-full placeholder-zinc-400 rounded-sm"
+    />
+    <ul id="fuzzy_search_results" class="list-none w-[40vw] h-[30vh] pt-2"></ul>
+</dialog>
+
+<script is:inline>
+    {
+        const [button, dialog, input, results, ctrl, k] = [
+            'fuzzy_search_button',
+            'fuzzy_search_modal',
+            'fuzzy_search_input',
+            'fuzzy_search_results',
+            'fuzzy_search_key_ctrl',
+            'fuzzy_search_key_k',
+        ].map(id => document.getElementById(id));
+        const mac = /Mac|iP(hone|ad|od)/.test(navigator.platform);
+        if (mac) ctrl.textContent = '⌘';
+
+        const open = () => {
+            if (!dialog.open) dialog.showModal();
+        };
+        button.addEventListener('click', open);
+
+        const outside = ({ target, clientX: x, clientY: y }) => {
+            const box = dialog.getBoundingClientRect();
+            return (
+                target === dialog &&
+                (x < box.left || x > box.right || y < box.top || y > box.bottom)
+            );
+        };
+        let startedOutside = false;
+        dialog.addEventListener('pointerdown', e => {
+            startedOutside = outside(e);
+        });
+        dialog.addEventListener('click', e => {
+            const onResult = ![dialog, input, results].includes(e.target);
+            if (onResult || (startedOutside && outside(e))) dialog.close();
+        });
+
+        const light = (key, on) =>
+            key.classList[on ? 'add' : 'remove']('bg-zinc-700');
+        const held = e => (mac ? e.metaKey : e.ctrlKey);
+        addEventListener('keydown', e => {
+            light(ctrl, held(e));
+            if (e.keyCode !== 75) return;
+            light(k, true);
+            if (!held(e) || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            open();
+        });
+        addEventListener('keyup', e => {
+            light(ctrl, held(e));
+            if (e.keyCode === 75 || e.key === 'Meta') light(k, false);
+        });
+        addEventListener('blur', () => {
+            light(ctrl, false);
+            light(k, false);
+        });
+    }
+</script>
