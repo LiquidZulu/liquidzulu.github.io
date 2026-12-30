@@ -36,12 +36,8 @@ const load = async () => {
 };
 
 export const wikiSearch = () => {
-    const [button, modal, input, results] = [
-        get('button'),
-        get('modal') as HTMLDialogElement,
-        get('input') as HTMLInputElement,
-        get('results'),
-    ];
+    const input = get('input') as HTMLInputElement;
+    const results = get('results');
 
     let search: ReturnType<typeof load> | undefined;
     const ready = () =>
@@ -56,40 +52,9 @@ export const wikiSearch = () => {
             fetchAhead(li.firstElementChild as HTMLAnchorElement);
     };
 
-    const open = () => {
-        modal.showModal();
-        ready().catch(() => {});
-    };
-    button.addEventListener('click', open);
+    // It is in there as soon as the search opens
+    input.addEventListener('focus', () => ready().catch(() => {}));
     input.addEventListener('input', () => show().catch(() => {}));
-    addEventListener('click', ({ target }) => {
-        // The magnifying glass and the keys on the button are part of it too
-        if (button.contains(target as Node)) return;
-        if (![modal, input, results].includes(target as HTMLElement))
-            modal.close();
-    });
-
-    const held: Record<string, boolean> = {};
-    const keys: Record<string, HTMLElement> = {
-        Alt: get('key_alt'),
-        x: get('key_x'),
-    };
-    // By number, because with some keyboards Alt turns the X into something else
-    const name = ({ keyCode }: KeyboardEvent) =>
-        ({ 18: 'Alt', 88: 'x' })[keyCode];
-    addEventListener('keydown', event => {
-        const key = name(event);
-        if (!key) return;
-        held[key] = true;
-        keys[key].classList.add('bg-zinc-700');
-        if (key === 'x' && held.Alt && !modal.open) open();
-    });
-    addEventListener('keyup', event => {
-        const key = name(event);
-        if (!key) return;
-        held[key] = false;
-        keys[key].classList.remove('bg-zinc-700');
-    });
 
     afterwards(() => ready().catch(() => {}));
 };

@@ -1,3 +1,11 @@
+---
+/*
+The button and the box of the search, and everything about opening and closing it. What is found is up to WikiSearch and FuzzySearch.
+
+A click next to the box lands on the box as well as far as the browser is concerned, so that goes by where it was. It has to start there too, or selecting the words and letting go of them outside would close it.
+*/
+---
+
 <button
     id="fuzzy_search_button"
     type="button"
@@ -46,3 +54,49 @@
     />
     <ul id="fuzzy_search_results" class="list-none w-[40vw] h-[30vh] pt-2"></ul>
 </dialog>
+
+<script is:inline>
+    {
+        const [button, dialog, input, results, alt, x] = [
+            'fuzzy_search_button',
+            'fuzzy_search_modal',
+            'fuzzy_search_input',
+            'fuzzy_search_results',
+            'fuzzy_search_key_alt',
+            'fuzzy_search_key_x',
+        ].map(id => document.getElementById(id));
+        const open = () => {
+            if (!dialog.open) dialog.showModal();
+        };
+        button.addEventListener('click', open);
+
+        const outside = ({ target, clientX: x, clientY: y }) => {
+            const box = dialog.getBoundingClientRect();
+            return (
+                target === dialog &&
+                (x < box.left || x > box.right || y < box.top || y > box.bottom)
+            );
+        };
+        let startedOutside = false;
+        dialog.addEventListener('pointerdown', e => {
+            startedOutside = outside(e);
+        });
+        dialog.addEventListener('click', e => {
+            const onResult = ![dialog, input, results].includes(e.target);
+            if (onResult || (startedOutside && outside(e))) dialog.close();
+        });
+
+        const light = (key, on) =>
+            key.classList[on ? 'add' : 'remove']('bg-zinc-700');
+        addEventListener('keydown', e => {
+            light(alt, e.altKey);
+            if (e.keyCode !== 88) return;
+            light(x, true);
+            if (e.altKey) open();
+        });
+        addEventListener('keyup', e => {
+            light(alt, e.altKey);
+            if (e.keyCode === 88) light(x, false);
+        });
+    }
+</script>

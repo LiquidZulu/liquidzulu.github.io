@@ -24,74 +24,13 @@ const slugMap = !!collection
         li.style.display = 'none';
         return li;
     });
-    window.addEventListener('click', e => {
-        if (
-            ![
-                document.getElementById('fuzzy_search_button'),
-                document.getElementById('fuzzy_search_modal'),
-                document.getElementById('fuzzy_search_input'),
-                document.getElementById('fuzzy_search_results'),
-            ].includes(e.srcElement)
-        ) {
-            document.getElementById('fuzzy_search_modal').close();
-        }
-    });
     window.addEventListener('load', () => {
-        let pressedKeys = {};
-        const [key_alt, key_x] = [18, 88];
-        const [el_alt, el_x] = [
-            document.getElementById('fuzzy_search_key_alt'),
-            document.getElementById('fuzzy_search_key_x'),
-        ];
-        document.onkeydown = e => {
-            pressedKeys[e.keyCode] = true;
-            switch (e.keyCode) {
-                case key_alt: {
-                    el_alt.classList.add('bg-zinc-700');
-                    break;
-                }
-                case key_x: {
-                    el_x.classList.add('bg-zinc-700');
-                    if (pressedKeys[key_alt]) {
-                        fuzzy_search_modal.showModal();
-                    }
-                    break;
-                }
-            }
-        };
-        document.onkeyup = e => {
-            pressedKeys[e.keyCode] = false;
-            switch (e.keyCode) {
-                case key_alt: {
-                    el_alt.classList.remove('bg-zinc-700');
-                    break;
-                }
-                case key_x: {
-                    el_x.classList.remove('bg-zinc-700');
-                    break;
-                }
-            }
-        };
-
         const fuse = new Fuse(collection);
 
-        const [
-            fuzzy_search_button,
-            fuzzy_search_modal,
-            fuzzy_search_input,
-            fuzzy_search_results,
-        ] = [
-            document.getElementById('fuzzy_search_button'),
-            document.getElementById('fuzzy_search_modal'),
+        const [fuzzy_search_input, fuzzy_search_results] = [
             document.getElementById('fuzzy_search_input'),
             document.getElementById('fuzzy_search_results'),
         ];
-
-        fuzzy_search_modal.close();
-
-        fuzzy_search_button.addEventListener('click', () => {
-            fuzzy_search_modal.showModal();
-        });
 
         fuzzy_search_input.addEventListener('input', e => {
             const search = fuse.search(fuzzy_search_input.value);
