@@ -10,7 +10,11 @@ const all = (text, pattern) =>
 
 // Every name that a selector could be looking for. Scripts add classes too, so any word in one of those might be a class.
 const namesIn = (html, scripts) => {
-    const inScripts = all(scripts, /([\w-]+)/g);
+    const inside = all(
+        html,
+        /<script(?![^>]*(?:json|speculationrules))[^>]*>([^]*?)<\/script>/g
+    );
+    const inScripts = all(`${scripts} ${inside.join(' ')}`, /([\w-]+)/g);
     const tags = html.match(/<[a-z](?:[^>"']|"[^"]*"|'[^']*')*>/gi).join('');
     return {
         mentions: name => html.includes(name) || scripts.includes(name),
