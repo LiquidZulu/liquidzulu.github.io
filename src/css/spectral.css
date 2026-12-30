@@ -24,6 +24,20 @@
     line-gap-override: 0%;
 }
 
+/* For the wide words, or a line with one of those in it breaks somewhere else later */
+@font-face {
+    font-family: 'Archivo Fallback';
+    font-weight: 900;
+    font-stretch: 125%;
+    src: local('Arial Bold'), local('Arial-BoldMT'),
+        local('Liberation Sans Bold'), local('Roboto Bold'),
+        local('Roboto-Bold');
+    size-adjust: 132%;
+    ascent-override: 66.5%;
+    descent-override: 15.9%;
+    line-gap-override: 0%;
+}
+
 .spectral {
     --void: #06050a;
     --light: #f7f3ee;

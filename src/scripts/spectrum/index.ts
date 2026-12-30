@@ -54,6 +54,13 @@ const compiled = async (gl: WebGL2RenderingContext, program: WebGLProgram) => {
     return false;
 };
 
+// Without a graphics card every frame is drawn on the processor, and the whole page has to wait for each of them. Do not ask before the shader is there, until then this holds up the page for 200ms.
+const emulated = (gl: WebGL2RenderingContext) => {
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const by = gl.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER);
+    return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(by);
+};
+
 export const startSpectrum = (
     canvas: Hearth,
     sky: HTMLCanvasElement,
@@ -220,9 +227,20 @@ export const startSpectrum = (
         resize();
     };
 
+    // There is not going to be a ribbon, but the stars can go all the way down
+    const starlight = () => {
+        lost = true;
+        cancelAnimationFrame(raf);
+        stars(scene.width, 0, innerHeight, 0, Infinity);
+        frame.style.background = `url(${sky.toDataURL()})`;
+        sky.hidden = true;
+        canvas.classList.remove('ready');
+    };
+
     const setup = async (program: WebGLProgram) => {
         ready = false;
         if (!(await compiled(gl, program)) || stopped) return;
+        if (emulated(gl)) return starlight();
         gl.useProgram(program);
         gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
         gl.bufferData(
@@ -284,14 +302,7 @@ export const startSpectrum = (
         if (fire) {
             gl = fire.gl;
             await setup(fire.program);
-        } else {
-            // There is not going to be a ribbon, but the stars can go all the way down
-            lost = true;
-            cancelAnimationFrame(raf);
-            stars(scene.width, 0, innerHeight, 0, Infinity);
-            frame.style.background = `url(${sky.toDataURL()})`;
-            sky.hidden = true;
-        }
+        } else starlight();
     };
 
     const reveal = () => {
@@ -427,8 +438,11 @@ export const startSpectrum = (
         arrow?.classList.remove('lit');
     };
     const restore = async () => {
-        await setup(canvas.kindle()!.program);
+        const fire = canvas.kindle();
+        if (!fire) return;
         lost = false;
+        await setup(fire.program);
+        if (lost) return;
         cancelAnimationFrame(raf);
         raf = requestAnimationFrame(draw);
         arrow?.classList.add('lit');

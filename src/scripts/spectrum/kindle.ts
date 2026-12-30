@@ -15,6 +15,8 @@ export const kindle = (canvas: Hearth, sources: string[]) => {
             alpha: false,
             antialias: false,
             powerPreference: 'low-power',
+            // Says no if there is no graphics card. Chrome does not always, so index.ts looks at that again.
+            failIfMajorPerformanceCaveat: true,
         });
         if (!gl) return null;
         // Lets it be asked whether it is done yet. Some drivers take 200ms over this if there is a shader already.
