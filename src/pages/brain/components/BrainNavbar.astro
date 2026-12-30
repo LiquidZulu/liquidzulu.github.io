@@ -1,23 +1,8 @@
 ---
 import { Icon } from 'astro-icon/components';
-import {
-    BuyCoffee,
-    Navbar,
-    Footer,
-    SkipToContent,
-    FuzzySearch,
-} from '../../../components';
+import WikiSearch from '../../../components/WikiSearch.astro';
 
-import { hasTag } from '../../../util/hasTag';
-
-const { note, tag, backlinks } = Astro.props;
-
-import { getCollection, getEntry } from 'astro:content';
-const collection = await getCollection('brain');
-const notes = collection
-    .filter(x => !hasTag(x.data.tags, 'meta'))
-    .filter(x => !hasTag(x.data.tags, 'year'))
-    .map(x => x.data['title-override'] ?? x.id.split('.')[0]);
+const { note, tag } = Astro.props;
 
 import { BrainTag } from './';
 ---
@@ -49,6 +34,6 @@ import { BrainTag } from './';
         </ul>
     </div>
     <div class="mt-[1vh] w-[48vw] grid place-items-end">
-        <FuzzySearch slugify prefix="/brain/note/" collection={notes} />
+        <WikiSearch />
     </div>
 </nav>

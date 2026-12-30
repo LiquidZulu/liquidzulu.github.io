@@ -1,0 +1,11 @@
+---
+// FuzzySearch for the wiki. The list of notes and the program that searches it are only downloaded once the page is done with everything else.
+import FuzzySearchBox from './FuzzySearchBox.astro';
+---
+
+<FuzzySearchBox />
+
+<script>
+    import { wikiSearch } from '../scripts/wikiSearch';
+    wikiSearch();
+</script>
