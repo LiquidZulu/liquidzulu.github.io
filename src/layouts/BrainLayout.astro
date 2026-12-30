@@ -7,10 +7,9 @@ export interface Props {
     description?: string;
     ptype?: 'article';
     published?: string;
-    MJ: boolean;
 }
 
-const { title, description, ptype, published, MJ, slug } = Astro.props;
+const { title, description, ptype, published, slug } = Astro.props;
 
 const META = {
     title: !!title ? title : 'LiquidZulu | Philosophy Distilled',
@@ -62,37 +61,6 @@ const META = {
             }}
         />
 
-        {
-            (() => {
-                if (!!MJ) {
-                    return (
-                        <Fragment>
-                            <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?version=4.8.0&features=es6" />
-                            <script
-                                id="MathJax-script"
-                                async
-                                src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"
-                            />
-                            <script>
-                                {
-                                    (MathJax = {
-                                        tex: {
-                                            inlineMath: [
-                                                ['$', '$'],
-                                                ['\\(', '\\)'],
-                                            ],
-                                        },
-                                        svg: {
-                                            fontCache: 'global',
-                                        },
-                                    })
-                                }
-                            </script>
-                        </Fragment>
-                    );
-                }
-            })()
-        }
         <script src="https://cdn.jsdelivr.net/npm/fuse.js@6.6.2"></script>
     </head>
     <body class="bg-[#0B0F13] -z-50 text-slate-50 w-screen relative">

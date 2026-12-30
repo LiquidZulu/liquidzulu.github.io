@@ -13,6 +13,7 @@ import { regexReplace } from './src/util/regexReplace';
 import {
     unicodeArrows,
     fixObsidianDashes,
+    obsidianMaths,
     obsidianWikilinks,
     paragraphLinks,
     obsidianReplaceEmptyTableRow,
@@ -60,6 +61,7 @@ export default defineConfig({
                 visit(ast, 'text', unicodeArrows);
                 if (isObsidian(file)) {
                     visit(ast, 'text', fixObsidianDashes);
+                    visit(ast, 'text', obsidianMaths);
                     visit(ast, 'text', obsidianWikilinks(filesProc));
                     visit(
                         ast,
