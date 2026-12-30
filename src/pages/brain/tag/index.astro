@@ -15,15 +15,10 @@ const notes = brain
 const { tag } = Astro.params;
 
 import Layout from '../../../layouts/BrainLayout.astro';
-import {
-    TailwindSearch,
-    BuyCoffee,
-    NoisePanel,
-    Footer,
-    SkipToContent,
-} from '../../../components';
+import Footer from '../../../components/Footer.astro';
+import SkipToContent from '../../../components/SkipToContent.astro';
 
-import { BrainNavbar, BrainPanel } from '../components';
+import { BrainNavbar } from '../components';
 
 // sets are never actually constant, js lies
 export const tags = (() => {

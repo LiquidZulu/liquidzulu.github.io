@@ -26,13 +26,10 @@ const randomNotes = notes
     .slice(0, nRandomNotes);
 
 import Layout from '../../layouts/BrainLayout.astro';
-import {
-    Marquee,
-    TailwindSearch,
-    BuyCoffee,
-    Footer,
-    SkipToContent,
-} from '../../components';
+import Marquee from '../../components/Marquee.astro';
+import BuyCoffee from '../../components/BuyCoffee.astro';
+import Footer from '../../components/Footer.astro';
+import SkipToContent from '../../components/SkipToContent.astro';
 
 import { BrainDivider, BrainNavbar, BrainPanel } from './components';
 ---
