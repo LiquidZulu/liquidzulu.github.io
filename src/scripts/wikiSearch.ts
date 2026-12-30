@@ -63,7 +63,9 @@ export const wikiSearch = () => {
     button.addEventListener('click', open);
     input.addEventListener('input', () => show().catch(() => {}));
     addEventListener('click', ({ target }) => {
-        if (![button, modal, input, results].includes(target as HTMLElement))
+        // The magnifying glass and the keys on the button are part of it too
+        if (button.contains(target as Node)) return;
+        if (![modal, input, results].includes(target as HTMLElement))
             modal.close();
     });
 
