@@ -55,12 +55,6 @@ import _ from 'lodash';
     published={noteInfo.data.date}
     slug={'brain'}>
     <!-- <ViewTransitions slot="head" /> -->
-    <link
-        rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Oswald&family=Phudu&family=Bebas+Neue&display=swap"
-        slot="head"
-        defer
-    />
     <!-- <Debug {noteInfo} /> -->
     <SkipToContent href="#md-content" />
     <BrainNavbar note={slug} />
@@ -173,7 +167,7 @@ import _ from 'lodash';
     h4,
     h5,
     h6 {
-        font-family: Oswald;
+        font-family: Oswald, 'Oswald Fallback';
     }
 
     .text-1xl {
