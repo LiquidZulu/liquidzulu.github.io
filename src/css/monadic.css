@@ -1,0 +1,346 @@
+/* The pages about monadic, on top of the spectral theme */
+
+.docs .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 96rem;
+    margin-inline: auto;
+    padding: 5rem var(--gutter) 8rem;
+}
+
+.docs :is(.sidebar, aside) a {
+    display: block;
+    padding: 0.28rem 0;
+    color: var(--ash);
+    line-height: 1.35;
+}
+
+.docs :is(.sidebar, aside) a:hover {
+    color: var(--light);
+}
+
+.docs .sidebar h2 {
+    margin: 1.6rem 0 0.35rem;
+    font-weight: 700;
+}
+
+.docs .sidebar a[aria-current='page'] {
+    color: var(--yellow);
+    font-weight: 600;
+}
+
+.docs summary {
+    padding: 0.28rem 0;
+    color: var(--ash);
+    cursor: pointer;
+}
+
+.docs .search {
+    position: relative;
+    z-index: 5;
+}
+
+.docs .search input {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    background: #15131b;
+    border: 1px solid #35313c;
+    color: var(--light);
+}
+
+.docs .search input::placeholder {
+    color: var(--ash);
+}
+
+.docs .search ul {
+    position: absolute;
+    inset: 100% 0 auto;
+    min-width: min(24rem, 80vw);
+    padding: 0.4rem;
+    background: #15131b;
+    border: 1px solid #35313c;
+    border-top: 0;
+}
+
+.docs .search ul[hidden] {
+    display: none;
+}
+
+.docs .search ul a {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.4rem 0.5rem;
+    color: var(--light);
+}
+
+.docs .search ul a:is(:hover, :focus) {
+    background: #2a2632;
+}
+
+.docs .search .where {
+    color: var(--ash);
+}
+
+.docs aside {
+    display: none;
+    font-size: 0.92rem;
+}
+
+.docs aside a.lit {
+    color: var(--yellow);
+}
+
+/* Opened on a phone, the text comes first, and what else there is after it */
+.docs #md-content {
+    order: -1;
+    min-width: 0;
+}
+
+.docs .sidebar {
+    margin-top: 5rem;
+}
+
+@media (min-width: 900px) {
+    .docs .columns {
+        grid-template-columns: 15rem minmax(0, 1fr);
+        gap: clamp(2.5rem, 5vw, 6rem);
+    }
+
+    .docs #md-content {
+        order: 0;
+    }
+
+    .docs :is(.sidebar, aside) {
+        position: sticky;
+        top: 0;
+        align-self: start;
+        max-height: 100vh;
+        margin-top: 0;
+        padding-block: 1.5rem 3rem;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #35313c transparent;
+    }
+
+    /* Or it would cut off what the search finds */
+    .docs .sidebar:has(.search ul:not([hidden])) {
+        overflow: visible;
+    }
+}
+
+@media (min-width: 1350px) {
+    .docs .columns:has(aside) {
+        grid-template-columns: 15rem minmax(0, 1fr) 13rem;
+    }
+
+    .docs aside {
+        display: block;
+    }
+}
+
+.docs article {
+    max-width: 48rem;
+    padding-top: 1.2rem;
+    font-size: 1.08rem;
+    line-height: 1.65;
+    overflow-wrap: break-word;
+}
+
+.docs article > :is(h1, h2, h3) {
+    font-weight: 700;
+    line-height: 1.15;
+    scroll-margin-top: 1.5rem;
+    text-wrap: balance;
+}
+
+.docs article h1 {
+    margin-bottom: 1rem;
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    font-weight: 900;
+    font-stretch: 125%;
+    letter-spacing: -0.03em;
+}
+
+.docs article h2 {
+    margin: 3.2rem 0 0.9rem;
+    font-size: 1.75rem;
+}
+
+.docs article h3 {
+    margin: 2.2rem 0 0.7rem;
+    font-size: 1.3rem;
+}
+
+.docs article :is(p, ul, ol, table, .code, monadic-player) {
+    margin-block: 1.1rem;
+}
+
+.docs article .about {
+    margin: 0 0 2.2rem;
+    color: var(--ash);
+    font-size: 1.25rem;
+    line-height: 1.45;
+}
+
+.docs article :is(ul, ol) {
+    padding-left: 1.3rem;
+}
+
+.docs article ul {
+    list-style: disc;
+}
+
+.docs article ol {
+    list-style: decimal;
+}
+
+.docs article li {
+    margin-block: 0.35rem;
+}
+
+.docs article li::marker {
+    color: var(--ash);
+}
+
+.docs article a {
+    text-decoration: underline;
+    text-decoration-color: var(--red);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+}
+
+.docs article a:hover {
+    text-decoration-color: var(--yellow);
+}
+
+.docs article code {
+    font-family: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+    font-size: 0.88em;
+}
+
+.docs article :not(pre) > code {
+    padding: 0.12em 0.35em;
+    background: #1d1a24;
+}
+
+.docs article .code {
+    position: relative;
+}
+
+.docs article pre {
+    margin: 0;
+    padding: 1.1rem 1.3rem;
+    background: #121017 !important;
+    line-height: 1.55;
+    overflow-x: auto;
+}
+
+.docs article .copy {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    padding: 0.2rem 0.6rem;
+    background: #2a2632;
+    color: var(--light);
+    font-size: 0.85rem;
+    opacity: 0;
+    transition: opacity 0.15s;
+}
+
+.docs article .code:hover .copy,
+.docs article .copy:focus-visible {
+    opacity: 1;
+}
+
+@media (hover: none) {
+    .docs article .copy {
+        opacity: 1;
+    }
+}
+
+.docs article table {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.docs article :is(th, td) {
+    padding: 0.5rem 1.4rem 0.5rem 0;
+    border-bottom: 1px solid #2a2632;
+    text-align: left;
+    vertical-align: top;
+}
+
+.docs monadic-player {
+    display: block;
+    aspect-ratio: 16 / 9;
+    background: #121017;
+    --monadic-accent: #f2f23c;
+}
+
+.docs .after {
+    display: flex;
+    justify-content: space-between;
+    gap: 2rem;
+    max-width: 48rem;
+    margin-top: 5rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.docs .after a:hover {
+    color: var(--yellow);
+}
+
+.docs .opening {
+    display: grid;
+    gap: 2.5rem clamp(2rem, 5vw, 6rem);
+    align-items: center;
+    max-width: 96rem;
+    margin-inline: auto;
+    padding: 7rem var(--gutter) 2rem;
+}
+
+.docs .opening h1 {
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    font-weight: 900;
+    font-stretch: 125%;
+    letter-spacing: -0.04em;
+    line-height: 1;
+}
+
+.docs .opening p {
+    max-width: 30rem;
+    margin-block: 1.4rem 2rem;
+    color: var(--ash);
+    font-size: 1.35rem;
+    line-height: 1.4;
+}
+
+.docs .opening nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.2rem 1.8rem;
+    align-items: center;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.docs .opening nav a:not(.button) {
+    text-decoration: underline;
+    text-decoration-color: var(--red);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+}
+
+.docs .opening .button {
+    padding: 1rem 1.3rem;
+}
+
+@media (min-width: 1000px) {
+    .docs .opening {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+}

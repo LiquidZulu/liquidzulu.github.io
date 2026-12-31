@@ -1,0 +1,55 @@
+---
+import MonadicLayout from '../../layouts/MonadicLayout.astro';
+import { addressOf, monadicPages } from '../../util/monadicPages';
+
+export const getStaticPaths = async () => {
+    const { guides, reference } = await monadicPages();
+    const pages = [...guides, ...reference];
+    return pages
+        .filter(page => page.slug !== 'index')
+        .map(page => {
+            const at = guides.indexOf(page);
+            return {
+                params: { slug: page.slug },
+                props: {
+                    page,
+                    before: at > 1 ? guides[at - 1] : null,
+                    after: at < 0 ? null : guides[at + 1],
+                },
+            };
+        });
+};
+
+const { page, before, after } = Astro.props;
+const { Content, headings } = await page.render();
+const { title, description } = page.data;
+const isReference = page.slug.startsWith('reference/');
+---
+
+<MonadicLayout
+    title={title}
+    description={description}
+    slug={page.slug}
+    headings={headings}>
+    <h1>{title}</h1>
+    {!isReference && <p class="about">{description}</p>}
+    <Content />
+    <nav slot="after" class="after" aria-label="Before and after this page">
+        <span>
+            {
+                before && (
+                    <a rel="prev" href={addressOf(before)}>
+                        ← {before.data.title}
+                    </a>
+                )
+            }
+        </span>
+        {
+            after && (
+                <a rel="next" href={addressOf(after)}>
+                    {after.data.title} →
+                </a>
+            )
+        }
+    </nav>
+</MonadicLayout>

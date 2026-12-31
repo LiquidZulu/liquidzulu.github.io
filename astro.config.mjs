@@ -25,13 +25,14 @@ import {
 import { getSlug } from './src/util/getSlug';
 import { spacedPictures, textMarkdown } from './src/util/textMarkdown';
 import mdx from '@astrojs/mdx';
+import { monadicDocs } from './src/content/monadic/_astro/index.mjs';
 const files = await readdir('./src/content/brain');
 const filesProc = files
     .filter(file => !file.startsWith('.'))
     .map(file => getSlug(file.split('.')[0]));
 const isObsidian = file => file.path.match(/content\/brain/g) !== null; // | check_for_some_other_vault
 // The lessons and the scripts. The rest has its own way of doing things.
-const isText = file => !/content\/(brain|mcas|testimonials)\//.test(file.path);
+const isText = file => !/content\/(brain|mcas|monadic|testimonials)\//.test(file.path);
 
 // https://astro.build/config
 export default defineConfig({
@@ -46,6 +47,7 @@ export default defineConfig({
             ['png']
         ),
         mdx(),
+        monadicDocs(),
         selfContained(),
     ],
     vite: {

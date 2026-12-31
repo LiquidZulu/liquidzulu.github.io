@@ -1,0 +1,156 @@
+---
+import { addressOf, monadicPages } from '../util/monadicPages';
+
+const { slug } = Astro.props;
+const { guides, reference } = await monadicPages();
+const [overview, ...names] = reference;
+const groups = [
+    { title: 'Begin', pages: guides.filter(p => p.data.order < 10) },
+    {
+        title: 'Scenes',
+        pages: guides.filter(p => p.data.order >= 10 && p.data.order < 20),
+    },
+    { title: 'Around them', pages: guides.filter(p => p.data.order >= 20) },
+];
+const isHere = page => page.slug === slug;
+const inReference = slug?.startsWith('reference/');
+---
+
+<nav class="sidebar" aria-label="Documentation">
+    <div class="search">
+        <input
+            type="search"
+            placeholder="Search"
+            aria-label="Search the documentation"
+            autocomplete="off"
+        />
+        <ul hidden></ul>
+    </div>
+    <div class="pages">
+        {
+            groups.map(({ title, pages }) => (
+                <>
+                    <h2>{title}</h2>
+                    <ul>
+                        {pages.map(page => (
+                            <li>
+                                <a
+                                    href={addressOf(page)}
+                                    aria-current={isHere(page) && 'page'}>
+                                    {page.data.title}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </>
+            ))
+        }
+        {
+            overview && (
+                <>
+                    <h2>Reference</h2>
+                    <ul>
+                        <li>
+                            <a
+                                href={addressOf(overview)}
+                                aria-current={isHere(overview) && 'page'}>
+                                All that there is
+                            </a>
+                        </li>
+                    </ul>
+                    <details open={inReference}>
+                        <summary>By name</summary>
+                        <ul>
+                            {names.map(page => (
+                                <li>
+                                    <a
+                                        href={addressOf(page)}
+                                        aria-current={isHere(page) && 'page'}>
+                                        {page.data.title}
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </details>
+                </>
+            )
+        }
+    </div>
+</nav>
+
+<script>
+    type Name = [name: string, address: string, where: string];
+    const search = document.querySelector<HTMLElement>('.search')!;
+    const input = search.querySelector('input')!;
+    const list = search.querySelector('ul')!;
+    let names: Promise<Name[]> | undefined;
+
+    // Whole names first, then those that begin like it, then those that have it somewhere
+    const rank = (name: string, words: string) => {
+        const at = name.toLowerCase().indexOf(words);
+        return at < 0 ? -1 : name.length === words.length ? 0 : at ? 2 : 1;
+    };
+    const load = () =>
+        (names ??= fetch('/monadic/names.json').then(r => r.json()));
+    const find = async () => {
+        const all = await load();
+        const words = input.value.trim().toLowerCase();
+        const found = words
+            ? all
+                  .map(name => ({ name, rank: rank(name[0], words) }))
+                  .filter(({ rank }) => rank >= 0)
+                  .sort(
+                      (a, b) =>
+                          a.rank - b.rank || a.name[0].length - b.name[0].length
+                  )
+                  .slice(0, 12)
+            : [];
+        list.replaceChildren(
+            ...found.map(({ name: [name, address, where] }) => {
+                const item = document.createElement('li');
+                const link = document.createElement('a');
+                const place = document.createElement('span');
+                link.href = address;
+                place.className = 'where';
+                place.textContent = where;
+                link.append(name, place);
+                item.append(link);
+                return item;
+            })
+        );
+        list.hidden = !found.length;
+    };
+    input.addEventListener('focus', load);
+    input.addEventListener('input', find);
+    search.addEventListener('keydown', event => {
+        const links = [input, ...list.querySelectorAll('a')];
+        const at = links.indexOf(document.activeElement as any);
+        const to = { ArrowDown: at + 1, ArrowUp: at - 1 }[event.key];
+        if (to !== undefined) {
+            links[Math.max(0, Math.min(to, links.length - 1))].focus();
+            event.preventDefault();
+        } else if (event.key === 'Enter' && !at) {
+            (links[1] as HTMLAnchorElement)?.click();
+        } else if (event.key === 'Escape') {
+            input.value = '';
+            void find();
+            input.focus();
+        }
+    });
+    document.addEventListener('keydown', event => {
+        const { target } = event;
+        const isTyping =
+            target instanceof HTMLElement &&
+            target.matches('input, textarea, monadic-player');
+        if (event.key !== '/' || isTyping) return;
+        event.preventDefault();
+        input.focus();
+    });
+    // So that the page that is open can be seen in the list
+    const here = document.querySelector<HTMLElement>(
+        '.sidebar [aria-current=page]'
+    );
+    const sidebar = document.querySelector<HTMLElement>('.sidebar')!;
+    if (here && here.offsetTop > sidebar.clientHeight - 80)
+        sidebar.scrollTop = here.offsetTop - sidebar.clientHeight / 2;
+</script>

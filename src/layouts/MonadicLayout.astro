@@ -1,0 +1,101 @@
+---
+/*
+The pages about monadic, in the spectral theme: all of them on the left, what is in this one on the right. The text goes in the default slot, and `opening` goes above everything.
+*/
+import '../css/spectral.css';
+import '../css/monadic.css';
+import Archivo from '../components/Archivo.astro';
+import Footer from '../components/Footer.astro';
+import Sidebar from '../components/MonadicSidebar.astro';
+import Navbar from '../components/Navbar.astro';
+import SkipToContent from '../components/SkipToContent.astro';
+import Layout from './Layout.astro';
+
+const { title, description, slug, headings = [] } = Astro.props;
+const sections = headings.filter(({ depth }) => depth === 2);
+---
+
+<Layout
+    title={title === 'monadic' ? title : `${title} | monadic`}
+    description={description}
+    slug="monadic">
+    <div class="spectral docs">
+        <SkipToContent href="#md-content" />
+        <Navbar path="monadic" prefetch={false}>
+            {
+                slug === 'index' ? (
+                    <a href="/courses" class="button nav-button">
+                        courses
+                    </a>
+                ) : (
+                    <a
+                        href="/monadic/getting-started/"
+                        class="button nav-button">
+                        get started
+                    </a>
+                )
+            }
+        </Navbar>
+        <Archivo />
+        <slot name="opening" />
+        <div class="columns">
+            <Sidebar slug={slug} />
+            <main id="md-content">
+                <article><slot /></article>
+                <slot name="after" />
+            </main>
+            {
+                sections.length > 1 && sections.length < 40 && (
+                    <aside aria-label="On this page">
+                        <ul>
+                            {sections.map(({ slug, text }) => (
+                                <li>
+                                    <a href={`#${slug}`}>{text}</a>
+                                </li>
+                            ))}
+                        </ul>
+                    </aside>
+                )
+            }
+        </div>
+        <Footer noShadow={true} bg />
+    </div>
+</Layout>
+
+<script>
+    // Code is there to be taken
+    for (const pre of document.querySelectorAll<HTMLElement>('article pre')) {
+        const box = document.createElement('div');
+        const copy = document.createElement('button');
+        box.className = 'code';
+        copy.className = 'copy';
+        copy.textContent = 'copy';
+        copy.onclick = async () => {
+            await navigator.clipboard.writeText(pre.innerText.trimEnd() + '\n');
+            copy.textContent = 'copied';
+            setTimeout(() => (copy.textContent = 'copy'), 1500);
+        };
+        pre.replaceWith(box);
+        box.append(pre, copy);
+    }
+
+    // The section that is being read is lit
+    const links = new Map(
+        [...document.querySelectorAll<HTMLAnchorElement>('aside a')].map(a => [
+            decodeURIComponent(a.hash.slice(1)),
+            a,
+        ])
+    );
+    const headings = [...document.querySelectorAll('article h2[id]')];
+    const light = () => {
+        const past = headings.filter(
+            h => h.getBoundingClientRect().top < innerHeight / 3
+        );
+        for (const [id, link] of links)
+            link.classList.toggle('lit', id === past.at(-1)?.id);
+    };
+    if (links.size) {
+        addEventListener('scroll', light, { passive: true });
+        light();
+    }
+</script>

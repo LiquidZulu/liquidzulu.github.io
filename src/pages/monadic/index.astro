@@ -1,0 +1,33 @@
+---
+import { getEntry } from 'astro:content';
+import { example, scenes } from '../../content/monadic/_astro/index.mjs';
+import MonadicLayout from '../../layouts/MonadicLayout.astro';
+
+const page = await getEntry('monadic', 'index');
+const { Content } = await page.render();
+const { title, description } = page.data;
+const live = scenes().includes('swirl')
+    ? example('swirl', 'A spiral of colored dots that becomes denser').replace(
+          ' controls',
+          ' autoplay loop muted'
+      )
+    : '';
+---
+
+<MonadicLayout title={title} description={description} slug="index">
+    <header slot="opening" class="opening">
+        <div>
+            <h1>monadic</h1>
+            <p>{description}</p>
+            <nav aria-label="Where to begin">
+                <a href="/monadic/getting-started/" class="button"
+                    >get started</a
+                >
+                <a href="/monadic/examples/">Examples</a>
+                <a href="/monadic/reference/overview/">Reference</a>
+            </nav>
+        </div>
+        <Fragment set:html={live} />
+    </header>
+    <Content />
+</MonadicLayout>
